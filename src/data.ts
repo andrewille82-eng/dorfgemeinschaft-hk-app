@@ -36,11 +36,12 @@ export const initialTasks = [
 ];
 
 export const st = {
-  bg: { background: '#e5e7eb', minHeight: '100vh', display: 'flex', justifyContent: 'center', fontFamily: 'sans-serif', fontSize: '15px' },
-  app: { width: '100%', maxWidth: '580px', background: '#f8fafc', minHeight: '100vh', paddingBottom: '85px' },
-  card: { background: '#fff', margin: '12px', padding: '16px', borderRadius: '12px', boxShadow: '0 1px 4px rgba(0,0,0,0.1)', fontSize: '15px', lineHeight: '1.45' },
-  btn: { background: '#1b4332', color: '#fff', border: 'none', padding: '10px 14px', borderRadius: '8px', cursor: 'pointer', fontSize: '14px', fontWeight: 'bold' },
-  inp: { width: '100%', padding: '10px', marginBottom: '8px', borderRadius: '8px', border: '1px solid #cbd5e1', boxSizing: 'border-box' as const, fontSize: '15px' },
-  nav: { position: 'fixed' as const, bottom: 0, width: '100%', maxWidth: '580px', background: '#fff', display: 'flex', justifyContent: 'space-around', padding: '14px 0', borderTop: '2px solid #cbd5e1' }
+  bg: { background: '#f8fafc', minHeight: '100vh', width: '100%', fontFamily: 'sans-serif', fontSize: '16px' },
+  app: { width: '100%', maxWidth: '100%', background: '#f8fafc', minHeight: '100vh', paddingBottom: '90px' },
+  card: { background: '#ffffff', margin: '10px', padding: '16px', borderRadius: '12px', boxShadow: '0 1px 4px rgba(0,0,0,0.1)', fontSize: '16px', lineHeight: '1.45', color: '#0f172a' },
+  btn: { background: '#1b4332', color: '#ffffff', border: 'none', padding: '11px 15px', borderRadius: '8px', cursor: 'pointer', fontSize: '15px', fontWeight: 'bold' },
+  inp: { width: '100%', padding: '11px', marginBottom: '8px', borderRadius: '8px', border: '2px solid #94a3b8', boxSizing: 'border-box' as const, fontSize: '16px', background: '#ffffff', color: '#0f172a' },
+  nav: { position: 'fixed' as const, bottom: 0, left: 0, width: '100%', background: '#ffffff', display: 'flex', justifyContent: 'space-around', padding: '14px 4px', borderTop: '2px solid #cbd5e1', zIndex: 50 }
 };
+
 
