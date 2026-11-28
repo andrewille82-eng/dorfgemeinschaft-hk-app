@@ -29,12 +29,9 @@ export function AuthScreen({ logo, uploadLogo }: any) {
       if (data.user) {
         const { data: first } = await supabase.rpc('is_first_user');
         await supabase.from('profiles').insert({
-          id: data.user.id,
-          full_name: name.trim(),
-          role: first ? 'vorstand' : 'mitglied',
-        });
-      }
-    } else {
+        <div style={{ background: '#fff', padding: '12px', textAlign: 'center', borderBottom: '3px solid #1b4332' }}>
+       <img src="/logo.png" alt="Dorfgemeinschaft Helsinghausen Kreuzriehe e.V." style={{ maxWidth: '250px', width: '100%' }} />
+     </div>
       const { error } = await supabase.auth.signInWithPassword({
         email,
         password,
