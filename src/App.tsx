@@ -61,7 +61,7 @@ export default function App() {
         <div style={{ background: '#fff', padding: '12px', textAlign: 'center', borderBottom: '3px solid #1b4332' }}>
           <img src="/logo.png" alt="Dorfgemeinschaft Helsinghausen Kreuzriehe e.V." style={{ maxWidth: '360px', width: '100%' }} />
         </div>
-        <div style={{ background: '#1b4332', color: '#fff', padding: '8px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '15px' }}>
+        <div style={{ background: '#1b4332', color: '#fff', padding: '8px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '20px' }}>
           <span><b style={{ color: '#fde047' }}>{profile.full_name}</b> ({role.toUpperCase()})</span>
           <button onClick={() => supabase.auth.signOut()} style={{ background: '#eab308', color: '#1b4332', border: 'none', borderRadius: '8px', padding: '4px 10px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}>Abmelden</button>
         </div>
@@ -72,7 +72,7 @@ export default function App() {
         {tab === 'vorstand' && <VorstandTab profile={profile} />}
         <div style={st.nav}>
           {visibleTabs.map(t => (
-            <button key={t} onClick={() => openTab(t)} style={{ background: 'none', border: 'none', fontWeight: tab === t ? 'bold' : 'normal', color: tab === t ? '#1b4332' : '#666', cursor: 'pointer', fontSize: '15px', padding: '6px 4px', position: 'relative' }}>
+            <button key={t} onClick={() => openTab(t)} style={{ background: 'none', border: 'none', fontWeight: tab === t ? 'bold' : 'normal', color: tab === t ? '#1b4332' : '#666', cursor: 'pointer', fontSize: '20px', padding: '6px 4px', position: 'relative' }}>
               {t.toUpperCase()}
               {unread[t] && tab !== t && <span style={{ color: '#dc2626', fontSize: '18px', marginLeft: '3px' }}>●</span>}
             </button>
