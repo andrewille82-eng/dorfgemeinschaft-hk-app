@@ -55,12 +55,10 @@ export default function App() {
       .subscribe();
 
     return () => {
-      sub.subscription.unsubscribe();
-      supabase.removeChannel(rt);
-    };
-  }, []);
+           <div style={{ background: '#fff', padding: '10px', textAlign: 'center', borderBottom: '3px solid #1b4332' }}>
+       <img src="/logo.png" alt="Dorfgemeinschaft Helsinghausen Kreuzriehe e.V." style={{ maxWidth: '260px', width: '100%' }} />
+     </div>
 
-  const openTab = (t: string) => {
     setTab(t);
     setUnread((u) => ({ ...u, [t]: false }));
   };
