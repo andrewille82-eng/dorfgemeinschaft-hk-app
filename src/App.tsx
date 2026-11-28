@@ -3,6 +3,7 @@ import { supabase } from './supabase';
 import { AuthScreen } from './AuthScreen';
 import { st } from './data';
 import { AktuellesTab } from './AktuellesTab';
+import { KalenderTab } from './KalenderTab';
 import { GruppenTab, PlanerTab } from './Tabs';
 import { VorstandTab } from './VorstandTab';
 import { VerleihTab } from './VerleihTab';
@@ -49,6 +50,7 @@ export default function App() {
   const role = profile.role;
   const visibleTabs = [
     'aktuelles',
+    'kalender',
     'gruppen',
     ...(role === 'festkomitee' || role === 'vorstand' ? ['planer'] : []),
     ...(role === 'geraetewart' || role === 'vorstand' ? ['verleih'] : []),
@@ -66,15 +68,16 @@ export default function App() {
           <button onClick={() => supabase.auth.signOut()} style={{ background: '#eab308', color: '#1b4332', border: 'none', borderRadius: '8px', padding: '6px 12px', fontWeight: 'bold', fontSize: '14px', cursor: 'pointer' }}>Abmelden</button>
         </div>
         {tab === 'aktuelles' && <AktuellesTab profile={profile} />}
+        {tab === 'kalender' && <KalenderTab profile={profile} />}
         {tab === 'gruppen' && <GruppenTab profile={profile} />}
         {tab === 'planer' && <PlanerTab profile={profile} />}
         {tab === 'verleih' && <VerleihTab profile={profile} />}
         {tab === 'vorstand' && <VorstandTab profile={profile} />}
         <div style={st.nav}>
           {visibleTabs.map(t => (
-            <button key={t} onClick={() => openTab(t)} style={{ background: 'none', border: 'none', fontWeight: tab === t ? 'bold' : 'normal', color: tab === t ? '#1b4332' : '#475569', cursor: 'pointer', fontSize: '14px', padding: '6px 2px', position: 'relative' }}>
+            <button key={t} onClick={() => openTab(t)} style={{ background: 'none', border: 'none', fontWeight: tab === t ? 'bold' : 'normal', color: tab === t ? '#1b4332' : '#475569', cursor: 'pointer', fontSize: '12px', padding: '6px 2px', position: 'relative' }}>
               {t.toUpperCase()}
-              {unread[t] && tab !== t && <span style={{ color: '#dc2626', fontSize: '20px', marginLeft: '2px' }}>●</span>}
+              {unread[t] && tab !== t && <span style={{ color: '#dc2626', fontSize: '18px', marginLeft: '2px' }}>●</span>}
             </button>
           ))}
         </div>
