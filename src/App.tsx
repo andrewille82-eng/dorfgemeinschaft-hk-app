@@ -1,54 +1,83 @@
-import React, { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { supabase } from './supabase';
+import { AuthScreen } from './AuthScreen';
 import { st } from './data';
+import { AktuellesTab } from './AktuellesTab';
+import { GruppenTab, PlanerTab } from './Tabs';
+import { VorstandTab } from './VorstandTab';
+import { VerleihTab } from './VerleihTab';
 
-export function AuthScreen() {
-  const [isRegister, setIsRegister] = useState(false);
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [err, setErr] = useState('');
-  const [loading, setLoading] = useState(false);
+export default function App() {
+  const [session, setSession] = useState<any>(null);
+  const [profile, setProfile] = useState<any>(null);
+  const [tab, setTab] = useState('aktuelles');
+  const [unread, setUnread] = useState<Record<string, boolean>>({});
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErr(''); setLoading(true);
-    if (isRegister) {
-      if (!name.trim()) { setErr('Bitte deinen Namen angeben.'); setLoading(false); return; }
-      const { data, error } = await supabase.auth.signUp({ email, password });
-      if (error) { setErr(error.message); setLoading(false); return; }
-      if (data.user) {
-        const { data: first } = await supabase.rpc('is_first_user');
-        await supabase.from('profiles').insert({
-          id: data.user.id,
-          full_name: name.trim(),
-          role: first ? 'vorstand' : 'mitglied'
-        });
-      }
-    } else {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) setErr('Login fehlgeschlagen: E-Mail oder Passwort pruefen.');
-    }
-    setLoading(false);
+  const loadProfile = async (uid: string) => {
+    const { data } = await supabase.from('profiles').select('*').eq('id', uid).single();
+    if (data) setProfile(data);
   };
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+      if (data.session?.user) loadProfile(data.session.user.id);
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((_ev, s) => {
+      setSession(s);
+      if (s?.user) loadProfile(s.user.id); else setProfile(null);
+    });
+
+    const rt = supabase.channel('dorf-live')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'posts' }, () => setUnread(u => ({ ...u, aktuelles: true })))
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, (p: any) => {
+        const target = p.new?.is_vorstand_only ? 'vorstand' : 'gruppen';
+        setUnread(u => ({ ...u, [target]: true }));
+      })
+      .subscribe();
+
+    return () => { sub.subscription.unsubscribe(); supabase.removeChannel(rt); };
+  }, []);
+
+  const openTab = (t: string) => {
+    setTab(t);
+    setUnread(u => ({ ...u, [t]: false }));
+  };
+
+  if (!session || !profile) return <AuthScreen />;
+
+  const role = profile.role;
+  const visibleTabs = [
+    'aktuelles',
+    'gruppen',
+    ...(role === 'festkomitee' || role === 'vorstand' ? ['planer'] : []),
+    ...(role === 'geraetewart' || role === 'vorstand' ? ['verleih'] : []),
+    ...(role === 'vorstand' ? ['vorstand'] : [])
+  ];
 
   return (
     <div style={st.bg}>
       <div style={st.app}>
-        <div style={{ background: '#fff', padding: '12px', textAlign: 'center', borderBottom: '3px solid #1b4332' }}>
-          <img src="/logo.png" alt="Dorfgemeinschaft Helsinghausen Kreuzriehe e.V." style={{ maxWidth: '300px', width: '100%' }} />
+        <div style={{ background: '#fff', padding: '14px', textAlign: 'center', borderBottom: '4px solid #1b4332' }}>
+          <img src="/logo.png" alt="Dorfgemeinschaft Helsinghausen Kreuzriehe e.V." style={{ maxWidth: '380px', width: '100%' }} />
         </div>
-        <form onSubmit={submit} style={st.card}>
-          <h3 style={{ margin: '0 0 8px 0', color: '#1b4332' }}>{isRegister ? 'Neu im Dorf registrieren' : 'Vereins-Login'}</h3>
-          {isRegister && <input style={st.inp} placeholder="Vor- und Nachname..." value={name} onChange={e => setName(e.target.value)} />}
-          <input style={st.inp} type="email" placeholder="E-Mail-Adresse..." value={email} onChange={e => setEmail(e.target.value)} required />
-          <input style={st.inp} type="password" placeholder="Passwort (mind. 6 Zeichen)..." value={password} onChange={e => setPassword(e.target.value)} required />
-          {err && <div style={{ color: '#b91c1c', fontSize: '14px', marginBottom: '8px' }}>{err}</div>}
-          <button disabled={loading} type="submit" style={{ ...st.btn, width: '100%', padding: '12px' }}>{loading ? 'Bitte warten...' : isRegister ? 'Konto erstellen' : 'Anmelden'}</button>
-          <div onClick={() => { setIsRegister(!isRegister); setErr(''); }} style={{ marginTop: '14px', textAlign: 'center', fontSize: '15px', color: '#1b4332', fontWeight: 'bold', cursor: 'pointer' }}>
-            {isRegister ? 'Schon registriert? Hier anmelden' : 'Noch kein Zugang? Hier registrieren'}
-          </div>
-        </form>
+        <div style={{ background: '#1b4332', color: '#fff', padding: '10px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '16px' }}>
+          <span><b style={{ color: '#fde047' }}>{profile.full_name}</b> ({role.toUpperCase()})</span>
+          <button onClick={() => supabase.auth.signOut()} style={{ background: '#eab308', color: '#1b4332', border: 'none', borderRadius: '8px', padding: '6px 12px', fontWeight: 'bold', fontSize: '14px', cursor: 'pointer' }}>Abmelden</button>
+        </div>
+        {tab === 'aktuelles' && <AktuellesTab profile={profile} />}
+        {tab === 'gruppen' && <GruppenTab profile={profile} />}
+        {tab === 'planer' && <PlanerTab profile={profile} />}
+        {tab === 'verleih' && <VerleihTab profile={profile} />}
+        {tab === 'vorstand' && <VorstandTab profile={profile} />}
+        <div style={st.nav}>
+          {visibleTabs.map(t => (
+            <button key={t} onClick={() => openTab(t)} style={{ background: 'none', border: 'none', fontWeight: tab === t ? 'bold' : 'normal', color: tab === t ? '#1b4332' : '#475569', cursor: 'pointer', fontSize: '14px', padding: '6px 2px', position: 'relative' }}>
+              {t.toUpperCase()}
+              {unread[t] && tab !== t && <span style={{ color: '#dc2626', fontSize: '20px', marginLeft: '2px' }}>●</span>}
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );
