@@ -41,7 +41,7 @@ export function AktuellesTab({ profile }: { profile: any }) {
     const allOpts = isPoll ? [opt1, opt2, ...opts].map(o => o.trim()).filter(Boolean) : [];
     const votes = allOpts.reduce((acc, o) => ({ ...acc, [o]: [] }), {});
 
-    await supabase.from('posts').insert({
+    const { error } = await supabase.from('posts').insert({
       title: postTitle,
       body: postBody,
       meta: `${profile.full_name} • ${new Date().toLocaleDateString('de-DE')}`,
@@ -49,6 +49,16 @@ export function AktuellesTab({ profile }: { profile: any }) {
       votes,
       ...(mediaUrl ? { media_url: mediaUrl, media_name: mediaName } : {})
     });
+
+    if (error) {
+      await supabase.from('posts').insert({
+        title: postTitle,
+        body: postBody,
+        meta: `${profile.full_name} • ${new Date().toLocaleDateString('de-DE')}`,
+        is_poll: isPoll,
+        votes
+      });
+    }
 
     await sendDorfPush(
       isPoll ? `Neue Umfrage: ${postTitle}` : `Neuer Beitrag: ${postTitle}`,
