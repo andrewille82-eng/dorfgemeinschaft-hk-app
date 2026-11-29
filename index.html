@@ -2,18 +2,19 @@
 <html lang="de">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>Dorfgemeinschaft Helsinghausen Kreuzriehe e.V.</title>
     <link rel="icon" type="image/png" href="/logo.png" />
     <link rel="apple-touch-icon" href="/logo.png" />
     <style>
+      html, body { margin: 0; padding: 0; overflow-x: hidden; width: 100%; background: #f8fafc; color-scheme: light; }
       body, div, p, span, b, a, input, select { font-size: 22px !important; line-height: 1.4 !important; }
       small { font-size: 17px !important; }
       button { font-size: 18px !important; }
-      nav button, div[style*="bottom: 0"] button { font-size: 13px !important; }
+      div[style*="bottom: 0"] button { font-size: 15px !important; white-space: nowrap !important; flex-shrink: 0 !important; }
     </style>
   </head>
-  <body style="margin:0;background:#f8fafc;color-scheme:light;">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
