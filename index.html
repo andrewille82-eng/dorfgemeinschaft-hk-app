@@ -6,6 +6,17 @@
     <title>Dorfgemeinschaft Helsinghausen Kreuzriehe e.V.</title>
     <link rel="icon" type="image/png" href="/logo.png" />
     <link rel="apple-touch-icon" href="/logo.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <script src="https://onesignal.com" defer></script>
+    <script>
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      OneSignalDeferred.push(async function(OneSignal) {
+        await OneSignal.init({
+          appId: "6d2a4e65-67bf-405d-a41c-a438897a3bd8",
+          notifyButton: { enable: true }
+        });
+      });
+    </script>
     <style>
       html, body { margin: 0; padding: 0; overflow-x: hidden; width: 100%; background: #f8fafc; color-scheme: light; }
       body, div, p, span, b, a, input, select { font-size: 22px !important; line-height: 1.4 !important; }
