@@ -68,7 +68,8 @@ export default function App() {
                 <div style={{ background: '#1b4332', color: '#fff', padding: '10px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '16px', gap: '6px' }}>
           <span><b style={{ color: '#fde047' }}>{profile.full_name}</b> ({role.toUpperCase()})</span>
           <div style={{ display: 'flex', gap: '6px', flexShrink: 0 }}>
-            <button onClick={() => { const w = window as any; if (w.OneSignal) w.OneSignal.Notifications.requestPermission(); else window.alert('Bitte Seite einmal neu laden.'); }} style={{ background: '#d8f3dc', color: '#1b4332', border: 'none', borderRadius: '8px', padding: '6px 10px', fontWeight: 'bold', fontSize: '14px', cursor: 'pointer' }}>🔔 Push</button>
+                        <button onClick={() => { const w = window as any; w.OneSignalDeferred = w.OneSignalDeferred || []; w.OneSignalDeferred.push(async (OneSignal: any) => { await OneSignal.Notifications.requestPermission(); await OneSignal.User.PushSubscription.optIn(); window.alert('Push-Benachrichtigungen sind aktiv!'); }); }} style={{ background: '#d8f3dc', color: '#1b4332', border: 'none', borderRadius: '8px', padding: '6px 10px', fontWeight: 'bold', fontSize: '14px', cursor: 'pointer' }}>🔔 Push</button>
+
             <button onClick={() => supabase.auth.signOut()} style={{ background: '#eab308', color: '#1b4332', border: 'none', borderRadius: '8px', padding: '6px 12px', fontWeight: 'bold', fontSize: '14px', cursor: 'pointer' }}>Abmelden</button>
           </div>
         </div>
