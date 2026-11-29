@@ -3,7 +3,6 @@ import { supabase } from './supabase';
 import { st } from './data';
 
 export function VorstandTab({ profile }: { profile: any }) {
-  const [members, setMembers] = useState<any[]>([]);
   const [vMsgs, setVMsgs] = useState<any[]>([]);
   const [vTxt, setVTxt] = useState('');
   const [files, setFiles] = useState([
@@ -13,8 +12,6 @@ export function VorstandTab({ profile }: { profile: any }) {
   ]);
 
   const loadData = async () => {
-    const { data: profs } = await supabase.from('profiles').select('*').order('full_name');
-    if (profs) setMembers(profs);
     const { data: msgs } = await supabase.from('messages').select('*').eq('is_vorstand_only', true).order('created_at', { ascending: true });
     if (msgs) setVMsgs(msgs);
   };
@@ -22,11 +19,6 @@ export function VorstandTab({ profile }: { profile: any }) {
   useEffect(() => { if (profile?.role === 'vorstand') loadData(); }, [profile]);
 
   if (profile?.role !== 'vorstand') return <div style={st.card}>Nur fuer Vorstand sichtbar.</div>;
-
-  const changeRole = async (id: string, newRole: string) => {
-    await supabase.from('profiles').update({ role: newRole }).eq('id', id);
-    loadData();
-  };
 
   const sendVMsg = async () => {
     if (!vTxt.trim()) return;
@@ -44,23 +36,6 @@ export function VorstandTab({ profile }: { profile: any }) {
 
   return (
     <div>
-      <div style={st.card}>
-        <b>Mitglieder & Rollen verwalten</b>
-        <p style={{ color: '#64748b', margin: '4px 0 10px 0' }}>Lege fest, wer ins Festkomitee, Geraetewart, Toilettenwagen oder Vorstand gehoert:</p>
-        {members.map(m => (
-          <div key={m.id} style={{ padding: '8px 0', borderBottom: '1px solid #eee' }}>
-            <div style={{ marginBottom: '4px' }}><b>{m.full_name}</b></div>
-            <select value={m.role} onChange={e => changeRole(m.id, e.target.value)} style={{ ...st.inp, marginBottom: 0 }}>
-              <option value="mitglied">Mitglied</option>
-              <option value="festkomitee">Festkomitee</option>
-              <option value="geraetewart">Geraetewart</option>
-              <option value="toilettenwagen">Toilettenwagen</option>
-              <option value="vorstand">Vorstand</option>
-            </select>
-          </div>
-        ))}
-      </div>
-
       <div style={st.card}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', gap: '6px' }}>
           <b>Dateiablage</b>
