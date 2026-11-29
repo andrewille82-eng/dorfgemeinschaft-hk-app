@@ -17,7 +17,11 @@ export function AktuellesTab({ profile }: { profile: any }) {
   const isVorstand = profile?.role === 'vorstand';
 
   const loadPosts = async () => {
-    const { data } = await supabase.from('posts').select('*').order('created_at', { ascending: false });
+    const { data, error } = await supabase.from('posts').select('*').order('id', { ascending: false });
+    if (error) {
+      window.alert('Ladefehler posts: ' + error.message);
+      return;
+    }
     if (data) setPosts(data);
   };
 
@@ -51,13 +55,8 @@ export function AktuellesTab({ profile }: { profile: any }) {
     });
 
     if (error) {
-      await supabase.from('posts').insert({
-        title: postTitle,
-        body: postBody,
-        meta: `${profile.full_name} • ${new Date().toLocaleDateString('de-DE')}`,
-        is_poll: isPoll,
-        votes
-      });
+      window.alert('Speicherfehler posts: ' + error.message);
+      return;
     }
 
     await sendDorfPush(
