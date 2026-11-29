@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from './supabase';
 import { st } from './data';
+import { sendVorstandPush } from './push';
 
 export function VorstandTab({ profile }: { profile: any }) {
   const [vMsgs, setVMsgs] = useState<any[]>([]);
@@ -22,7 +23,9 @@ export function VorstandTab({ profile }: { profile: any }) {
 
   const sendVMsg = async () => {
     if (!vTxt.trim()) return;
-    await supabase.from('messages').insert({ channel: 'vorstand', sender_name: profile.full_name, text: vTxt.trim(), is_vorstand_only: true });
+    const msgText = vTxt.trim();
+    await supabase.from('messages').insert({ channel: 'vorstand', sender_name: profile.full_name, text: msgText, is_vorstand_only: true });
+    await sendVorstandPush(`Vorstand (${profile.full_name})`, msgText);
     setVTxt('');
     loadData();
   };
