@@ -5,8 +5,11 @@ import { sendDorfPush } from './push';
 
 export function AktuellesTab({ profile }: { profile: any }) {
   const [posts, setPosts] = useState<any[]>([]);
+  const [openForm, setOpenForm] = useState(false);
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
+  const [mediaUrl, setMediaUrl] = useState('');
+  const [mediaName, setMediaName] = useState('');
   const [isPoll, setIsPoll] = useState(false);
   const [opt1, setOpt1] = useState('Ja');
   const [opt2, setOpt2] = useState('Nein');
@@ -22,6 +25,15 @@ export function AktuellesTab({ profile }: { profile: any }) {
     loadPosts();
   }, []);
 
+  const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    setMediaName(f.name);
+    const reader = new FileReader();
+    reader.onload = () => setMediaUrl(String(reader.result || ''));
+    reader.readAsDataURL(f);
+  };
+
   const addPost = async () => {
     if (!title.trim()) return;
     const postTitle = title.trim();
@@ -34,7 +46,8 @@ export function AktuellesTab({ profile }: { profile: any }) {
       body: postBody,
       meta: `${profile.full_name} • ${new Date().toLocaleDateString('de-DE')}`,
       is_poll: isPoll,
-      votes
+      votes,
+      ...(mediaUrl ? { media_url: mediaUrl, media_name: mediaName } : {})
     });
 
     await sendDorfPush(
@@ -44,8 +57,11 @@ export function AktuellesTab({ profile }: { profile: any }) {
 
     setTitle('');
     setBody('');
+    setMediaUrl('');
+    setMediaName('');
     setIsPoll(false);
     setOpts([]);
+    setOpenForm(false);
     loadPosts();
   };
 
@@ -63,31 +79,47 @@ export function AktuellesTab({ profile }: { profile: any }) {
   return (
     <div>
       {isVorstand && (
-        <div style={st.card}>
-          <b>+ Neuen Beitrag / Umfrage erstellen</b>
-          <input style={{ ...st.inp, marginTop: '8px' }} placeholder="Titel / Frage..." value={title} onChange={e => setTitle(e.target.value)} />
-          <input style={st.inp} placeholder="Beschreibung / Text..." value={body} onChange={e => setBody(e.target.value)} />
-          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', cursor: 'pointer' }}>
-            <input type="checkbox" checked={isPoll} onChange={e => setIsPoll(e.target.checked)} style={{ width: '20px', height: '20px' }} />
-            <span>Als Umfrage zum Abstimmen anlegen</span>
-          </label>
-          {isPoll && (
-            <div style={{ marginBottom: '8px' }}>
-              <input style={st.inp} value={opt1} onChange={e => setOpt1(e.target.value)} placeholder="Antwort 1" />
-              <input style={st.inp} value={opt2} onChange={e => setOpt2(e.target.value)} placeholder="Antwort 2" />
-              {opts.map((o, i) => (
-                <input key={i} style={st.inp} value={o} onChange={e => { const next = [...opts]; next[i] = e.target.value; setOpts(next); }} placeholder={`Antwort ${i + 3}`} />
-              ))}
-              <button type="button" onClick={() => setOpts([...opts, ''])} style={{ background: '#e2e8f0', color: '#0f172a', border: 'none', borderRadius: '8px', padding: '8px 12px', fontWeight: 'bold', cursor: 'pointer', marginBottom: '6px' }}>+ Weitere Antwort</button>
+        <div style={{ margin: '12px' }}>
+          <button
+            onClick={() => setOpenForm(!openForm)}
+            style={{ width: '100%', background: '#eab308', color: '#1b4332', border: 'none', borderRadius: '10px', padding: '12px', fontWeight: 'bold', cursor: 'pointer', textAlign: 'center', boxShadow: '0 1px 3px rgba(0,0,0,0.12)' }}
+          >
+            {openForm ? '✕ Schließen' : '+ Neuer Beitrag / Video / Datei / Umfrage'}
+          </button>
+
+          {openForm && (
+            <div style={{ ...st.card, margin: '8px 0 0 0' }}>
+              <input style={st.inp} placeholder="Titel / Frage..." value={title} onChange={e => setTitle(e.target.value)} />
+              <input style={st.inp} placeholder="Beschreibung / Text..." value={body} onChange={e => setBody(e.target.value)} />
+
+              <label style={{ display: 'block', background: '#f1f5f9', border: '1px dashed #94a3b8', borderRadius: '8px', padding: '10px', marginBottom: '8px', textAlign: 'center', cursor: 'pointer', color: '#1b4332', fontWeight: 'bold' }}>
+                {mediaName ? `📎 ${mediaName}` : '📎 Foto / Video / Datei anhängen'}
+                <input type="file" style={{ display: 'none' }} onChange={handleFile} />
+              </label>
+
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', cursor: 'pointer' }}>
+                <input type="checkbox" checked={isPoll} onChange={e => setIsPoll(e.target.checked)} style={{ width: '20px', height: '20px' }} />
+                <span>Als Umfrage zum Abstimmen anlegen</span>
+              </label>
+
+              {isPoll && (
+                <div style={{ marginBottom: '8px' }}>
+                  <input style={st.inp} value={opt1} onChange={e => setOpt1(e.target.value)} placeholder="Antwort 1" />
+                  <input style={st.inp} value={opt2} onChange={e => setOpt2(e.target.value)} placeholder="Antwort 2" />
+                  {opts.map((o, i) => (
+                    <input key={i} style={st.inp} value={o} onChange={e => { const next = [...opts]; next[i] = e.target.value; setOpts(next); }} placeholder={`Antwort ${i + 3}`} />
+                  ))}
+                  <button type="button" onClick={() => setOpts([...opts, ''])} style={{ background: '#e2e8f0', color: '#0f172a', border: 'none', borderRadius: '8px', padding: '8px 12px', fontWeight: 'bold', cursor: 'pointer', marginBottom: '6px' }}>+ Weitere Antwort</button>
+                </div>
+              )}
+
+              <button onClick={addPost} style={{ ...st.btn, width: '100%' }}>Veröffentlichen</button>
             </div>
           )}
-          <button onClick={addPost} style={{ ...st.btn, width: '100%' }}>Veröffentlichen</button>
         </div>
       )}
 
-      {posts.length === 0 ? (
-        <div style={st.card}>Noch keine Beiträge vorhanden.</div>
-      ) : posts.map(p => (
+      {posts.map(p => (
         <div key={p.id} style={st.card}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <small style={{ color: '#64748b' }}>{p.meta}</small>
@@ -97,6 +129,17 @@ export function AktuellesTab({ profile }: { profile: any }) {
           </div>
           <div style={{ fontWeight: 'bold', margin: '4px 0', color: '#1b4332' }}>{p.title}</div>
           {p.body && <p style={{ margin: '4px 0 8px 0' }}>{p.body}</p>}
+          {p.media_url && (
+            p.media_url.startsWith('data:image') ? (
+              <img src={p.media_url} alt={p.media_name || 'Bild'} style={{ width: '100%', borderRadius: '8px', marginTop: '6px' }} />
+            ) : p.media_url.startsWith('data:video') ? (
+              <video src={p.media_url} controls style={{ width: '100%', borderRadius: '8px', marginTop: '6px' }} />
+            ) : (
+              <a href={p.media_url} download={p.media_name || 'Datei'} style={{ display: 'inline-block', marginTop: '6px', background: '#d8f3dc', color: '#1b4332', padding: '8px 12px', borderRadius: '8px', fontWeight: 'bold', textDecoration: 'none' }}>
+                ↓ {p.media_name || 'Datei herunterladen'}
+              </a>
+            )
+          )}
           {p.is_poll && p.votes && (
             <div style={{ marginTop: '8px' }}>
               {Object.entries(p.votes).map(([opt, voters]: [string, any]) => {
