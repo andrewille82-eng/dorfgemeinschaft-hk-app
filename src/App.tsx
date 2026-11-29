@@ -8,6 +8,7 @@ import { GruppenTab, PlanerTab } from './Tabs';
 import { VorstandTab } from './VorstandTab';
 import { VerleihTab } from './VerleihTab';
 import { ToilettenwagenTab } from './ToilettenwagenTab';
+import { AdminTab, ADMIN_NAME } from './AdminTab';
 
 const VAPID_PUBLIC = 'BBrVRVjPskgdWMspbVmB_lX8YDqW2U7Gzr-In48llLZUwdWEuJYhJX0BjaimPdKEobzANbVmkcvqjmkaQbbUAN0';
 
@@ -29,17 +30,6 @@ export default function App() {
     if (data) setProfile(data);
   };
 
-  const triggerPushAll = async (title: string, body: string) => {
-    const { data } = await supabase.from('push_subs').select('sub');
-    if (data && data.length > 0) {
-      fetch('/api/push', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title, body, subs: data.map((d: any) => d.sub) })
-      }).catch(() => {});
-    }
-  };
-
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
@@ -51,16 +41,10 @@ export default function App() {
     });
 
     const rt = supabase.channel('dorf-live')
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'posts' }, (p: any) => {
-        setUnread(u => ({ ...u, aktuelles: true }));
-        triggerPushAll('Neuer Beitrag: ' + (p.new?.title || 'Aktuelles'), p.new?.body || p.new?.meta || 'Jetzt in der Vereins-App ansehen');
-      })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'posts' }, () => setUnread(u => ({ ...u, aktuelles: true })))
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, (p: any) => {
         const target = p.new?.is_vorstand_only ? 'vorstand' : 'gruppen';
         setUnread(u => ({ ...u, [target]: true }));
-        if (!p.new?.is_vorstand_only) {
-          triggerPushAll(`${p.new?.channel} (${p.new?.sender_name})`, p.new?.text || '');
-        }
       })
       .subscribe();
 
@@ -100,6 +84,7 @@ export default function App() {
   if (!session || !profile) return <AuthScreen />;
 
   const role = profile.role;
+  const isAdmin = profile.full_name === ADMIN_NAME;
   const visibleTabs = [
     'aktuelles',
     'kalender',
@@ -107,7 +92,8 @@ export default function App() {
     ...(role === 'festkomitee' || role === 'vorstand' ? ['planer'] : []),
     ...(role === 'geraetewart' || role === 'vorstand' ? ['verleih'] : []),
     ...(role === 'toilettenwagen' || role === 'vorstand' ? ['toilettenwagen'] : []),
-    ...(role === 'vorstand' ? ['vorstand'] : [])
+    ...(role === 'vorstand' ? ['vorstand'] : []),
+    ...(isAdmin ? ['rollen'] : [])
   ];
 
   return (
@@ -130,6 +116,7 @@ export default function App() {
         {tab === 'verleih' && <VerleihTab profile={profile} />}
         {tab === 'toilettenwagen' && <ToilettenwagenTab profile={profile} />}
         {tab === 'vorstand' && <VorstandTab profile={profile} />}
+        {tab === 'rollen' && <AdminTab profile={profile} />}
         <div style={st.nav}>
           {visibleTabs.map(t => (
             <button key={t} onClick={() => openTab(t)} style={{ background: 'none', border: 'none', fontWeight: tab === t ? 'bold' : 'normal', color: tab === t ? '#1b4332' : '#475569', cursor: 'pointer', fontSize: '15px', padding: '6px 4px', whiteSpace: 'nowrap', flexShrink: 0, position: 'relative' }}>
