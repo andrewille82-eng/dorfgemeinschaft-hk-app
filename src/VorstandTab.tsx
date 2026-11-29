@@ -46,15 +46,15 @@ export function VorstandTab({ profile }: { profile: any }) {
     <div>
       <div style={st.card}>
         <b>Mitglieder & Rollen verwalten</b>
-        <p style={{ fontSize: '11px', color: '#64748b', margin: '2px 0 8px 0' }}>Lege fest, wer ins Festkomitee, Geraetewart oder Vorstand gehoert:</p>
+        <p style={{ color: '#64748b', margin: '4px 0 10px 0' }}>Lege fest, wer ins Festkomitee, Geraetewart, Toilettenwagen oder Vorstand gehoert:</p>
         {members.map(m => (
-          <div key={m.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 0', borderBottom: '1px solid #eee', fontSize: '13px' }}>
-            <span>{m.full_name}</span>
-            <select value={m.role} onChange={e => changeRole(m.id, e.target.value)} style={{ padding: '4px', borderRadius: '6px', border: '1px solid #ccc', fontSize: '12px' }}>
+          <div key={m.id} style={{ padding: '8px 0', borderBottom: '1px solid #eee' }}>
+            <div style={{ marginBottom: '4px' }}><b>{m.full_name}</b></div>
+            <select value={m.role} onChange={e => changeRole(m.id, e.target.value)} style={{ ...st.inp, marginBottom: 0 }}>
               <option value="mitglied">Mitglied</option>
               <option value="festkomitee">Festkomitee</option>
-               <option value="toilettenwagen">Toilettenwagen</option>
               <option value="geraetewart">Geraetewart</option>
+              <option value="toilettenwagen">Toilettenwagen</option>
               <option value="vorstand">Vorstand</option>
             </select>
           </div>
@@ -62,16 +62,16 @@ export function VorstandTab({ profile }: { profile: any }) {
       </div>
 
       <div style={st.card}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', gap: '6px' }}>
           <b>Dateiablage</b>
-          <label style={st.btn}>+ Datei<input type="file" style={{ display: 'none' }} onChange={e => { const f = e.target.files?.item(0); if (f) setFiles([{ id: Date.now(), name: f.name, url: URL.createObjectURL(f) }, ...files]); }} /></label>
+          <label style={{ ...st.btn, flexShrink: 0 }}>+ Datei<input type="file" style={{ display: 'none' }} onChange={e => { const f = e.target.files?.item(0); if (f) setFiles([{ id: Date.now(), name: f.name, url: URL.createObjectURL(f) }, ...files]); }} /></label>
         </div>
         {files.map(f => (
-          <div key={f.id} style={{ fontSize: '13px', padding: '6px 0', borderBottom: '1px solid #eee', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginRight: '8px' }}>{f.name}</span>
-            <div style={{ display: 'flex', gap: '4px' }}>
-              <button onClick={() => downloadFile(f)} style={{ background: '#d8f3dc', color: '#1b4332', border: 'none', borderRadius: '4px', padding: '2px 7px', fontSize: '11px', fontWeight: 'bold', cursor: 'pointer' }}>↓ Laden</button>
-              <button onClick={() => window.confirm(`Datei "${f.name}" entfernen?`) && setFiles(files.filter(x => x.id !== f.id))} style={{ background: '#fee2e2', color: '#b91c1c', border: 'none', borderRadius: '4px', padding: '2px 7px', fontSize: '11px', fontWeight: 'bold', cursor: 'pointer' }}>✕</button>
+          <div key={f.id} style={{ padding: '8px 0', borderBottom: '1px solid #eee', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px' }}>
+            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.name}</span>
+            <div style={{ display: 'flex', gap: '6px', flexShrink: 0 }}>
+              <button onClick={() => downloadFile(f)} style={{ background: '#d8f3dc', color: '#1b4332', border: 'none', borderRadius: '6px', padding: '6px 10px', fontWeight: 'bold', cursor: 'pointer' }}>↓ Laden</button>
+              <button onClick={() => window.confirm(`Datei "${f.name}" entfernen?`) && setFiles(files.filter(x => x.id !== f.id))} style={{ background: '#fee2e2', color: '#b91c1c', border: 'none', borderRadius: '6px', padding: '6px 10px', fontWeight: 'bold', cursor: 'pointer' }}>✕</button>
             </div>
           </div>
         ))}
@@ -80,14 +80,17 @@ export function VorstandTab({ profile }: { profile: any }) {
       <div style={st.card}>
         <b>Vorstands-Kanal (Live)</b>
         {vMsgs.map(m => (
-          <div key={m.id} style={{ fontSize: '13px', background: '#fffbeb', padding: '6px', margin: '4px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div><b>{m.sender_name}:</b> {m.text}<br /><small style={{ color: '#92400e', fontSize: '10px' }}>{new Date(m.created_at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</small></div>
-            <button onClick={async () => { await supabase.from('messages').delete().eq('id', m.id); loadData(); }} style={{ background: 'none', border: 'none', color: '#b91c1c', fontWeight: 'bold', cursor: 'pointer' }}>✕</button>
+          <div key={m.id} style={{ background: '#fffbeb', padding: '8px', margin: '6px 0', borderRadius: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+            <div>
+              <div><b>{m.sender_name}:</b> {m.text}</div>
+              <small style={{ color: '#92400e' }}>{new Date(m.created_at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</small>
+            </div>
+            <button onClick={async () => { await supabase.from('messages').delete().eq('id', m.id); loadData(); }} style={{ background: 'none', border: 'none', color: '#b91c1c', fontWeight: 'bold', cursor: 'pointer', flexShrink: 0 }}>✕</button>
           </div>
         ))}
-        <div style={{ display: 'flex', gap: '4px', marginTop: '6px' }}>
-          <input value={vTxt} onChange={e => setVTxt(e.target.value)} placeholder="Intern..." style={{ flex: 1, padding: '6px' }} />
-          <button onClick={sendVMsg} style={st.btn}>Senden</button>
+        <div style={{ marginTop: '10px' }}>
+          <input value={vTxt} onChange={e => setVTxt(e.target.value)} placeholder="Intern..." style={st.inp} />
+          <button onClick={sendVMsg} style={{ ...st.btn, width: '100%' }}>Senden</button>
         </div>
       </div>
     </div>
