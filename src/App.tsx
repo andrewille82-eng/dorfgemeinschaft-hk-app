@@ -69,7 +69,8 @@ export default function App() {
         applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC)
       });
       const jsonSub = sub.toJSON();
-      await supabase.from('push_subs').upsert({ endpoint: jsonSub.endpoint, sub: jsonSub });
+      await supabase.from('push_subs').upsert({ endpoint: jsonSub.endpoint, sub: jsonSub, role: profile.role });
+
       window.alert('Super! Dieses Smartphone erhaelt ab sofort Dorf-Benachrichtigungen!');
     } catch (e: any) {
       window.alert('Fehler: ' + e.message);
