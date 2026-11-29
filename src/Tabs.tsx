@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from './supabase';
 import { st } from './data';
+import { sendDorfPush } from './push';
 
 export function GruppenTab({ profile }: any) {
   const [channels, setChannels] = useState<string[]>([]);
@@ -46,7 +47,9 @@ export function GruppenTab({ profile }: any) {
 
   const sendMsg = async () => {
     if (!txt.trim() || !grp) return;
-    await supabase.from('messages').insert({ channel: grp, sender_name: profile.full_name, text: txt.trim(), is_vorstand_only: false });
+    const msgText = txt.trim();
+    await supabase.from('messages').insert({ channel: grp, sender_name: profile.full_name, text: msgText, is_vorstand_only: false });
+    await sendDorfPush(`${grp} (${profile.full_name})`, msgText);
     setTxt('');
     loadMsgs(grp);
   };
