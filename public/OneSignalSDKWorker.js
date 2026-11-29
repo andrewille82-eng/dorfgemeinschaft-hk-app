@@ -1,1 +1,2 @@
+importScripts("https://onesignal.com");
 
