@@ -53,6 +53,7 @@ export function VorstandTab({ profile }: { profile: any }) {
             <select value={m.role} onChange={e => changeRole(m.id, e.target.value)} style={{ padding: '4px', borderRadius: '6px', border: '1px solid #ccc', fontSize: '12px' }}>
               <option value="mitglied">Mitglied</option>
               <option value="festkomitee">Festkomitee</option>
+               <option value="toilettenwagen">Toilettenwagen</option>
               <option value="geraetewart">Geraetewart</option>
               <option value="vorstand">Vorstand</option>
             </select>
