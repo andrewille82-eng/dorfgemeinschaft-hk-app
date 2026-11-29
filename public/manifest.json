@@ -1,0 +1,11 @@
+{
+  "name": "Dorfgemeinschaft Helsinghausen Kreuzriehe e.V.",
+  "short_name": "DG-HK",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#1b4332",
+  "icons": [
+    { "src": "/logo.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
