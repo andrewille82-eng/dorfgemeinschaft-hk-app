@@ -7,6 +7,7 @@ import { KalenderTab } from './KalenderTab';
 import { GruppenTab, PlanerTab } from './Tabs';
 import { VorstandTab } from './VorstandTab';
 import { VerleihTab } from './VerleihTab';
+import { ToilettenwagenTab } from './ToilettenwagenTab';
 
 export default function App() {
   const [session, setSession] = useState<any>(null);
@@ -54,6 +55,7 @@ export default function App() {
     'gruppen',
     ...(role === 'festkomitee' || role === 'vorstand' ? ['planer'] : []),
     ...(role === 'geraetewart' || role === 'vorstand' ? ['verleih'] : []),
+    ...(role === 'toilettenwagen' || role === 'vorstand' ? ['toilettenwagen'] : []),
     ...(role === 'vorstand' ? ['vorstand'] : [])
   ];
 
@@ -72,10 +74,11 @@ export default function App() {
         {tab === 'gruppen' && <GruppenTab profile={profile} />}
         {tab === 'planer' && <PlanerTab profile={profile} />}
         {tab === 'verleih' && <VerleihTab profile={profile} />}
+        {tab === 'toilettenwagen' && <ToilettenwagenTab profile={profile} />}
         {tab === 'vorstand' && <VorstandTab profile={profile} />}
         <div style={st.nav}>
           {visibleTabs.map(t => (
-            <button key={t} onClick={() => openTab(t)} style={{ background: 'none', border: 'none', fontWeight: tab === t ? 'bold' : 'normal', color: tab === t ? '#1b4332' : '#475569', cursor: 'pointer', fontSize: '12px', padding: '6px 2px', position: 'relative' }}>
+            <button key={t} onClick={() => openTab(t)} style={{ background: 'none', border: 'none', fontWeight: tab === t ? 'bold' : 'normal', color: tab === t ? '#1b4332' : '#475569', cursor: 'pointer', fontSize: '15px', padding: '6px 4px', whiteSpace: 'nowrap', flexShrink: 0, position: 'relative' }}>
               {t.toUpperCase()}
               {unread[t] && tab !== t && <span style={{ color: '#dc2626', fontSize: '18px', marginLeft: '2px' }}>●</span>}
             </button>
