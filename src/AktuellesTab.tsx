@@ -11,9 +11,7 @@ export function AktuellesTab({ profile }: { profile: any }) {
   const [mediaUrl, setMediaUrl] = useState('');
   const [mediaName, setMediaName] = useState('');
   const [isPoll, setIsPoll] = useState(false);
-  const [opt1, setOpt1] = useState('Ja');
-  const [opt2, setOpt2] = useState('Nein');
-  const [opts, setOpts] = useState<string[]>([]);
+  const [opts, setOpts] = useState<string[]>(['', '']);
   const isVorstand = profile?.role === 'vorstand';
 
   const loadPosts = async () => {
@@ -42,7 +40,7 @@ export function AktuellesTab({ profile }: { profile: any }) {
     if (!title.trim()) return;
     const postTitle = title.trim();
     const postBody = body.trim();
-    const allOpts = isPoll ? [opt1, opt2, ...opts].map(o => o.trim()).filter(Boolean) : [];
+    const allOpts = isPoll ? opts.map(o => o.trim()).filter(Boolean) : [];
     const votes = allOpts.reduce((acc, o) => ({ ...acc, [o]: [] }), {});
 
     const { error } = await supabase.from('posts').insert({
@@ -69,7 +67,7 @@ export function AktuellesTab({ profile }: { profile: any }) {
     setMediaUrl('');
     setMediaName('');
     setIsPoll(false);
-    setOpts([]);
+    setOpts(['', '']);
     setOpenForm(false);
     loadPosts();
   };
@@ -113,10 +111,18 @@ export function AktuellesTab({ profile }: { profile: any }) {
 
               {isPoll && (
                 <div style={{ marginBottom: '8px' }}>
-                  <input style={st.inp} value={opt1} onChange={e => setOpt1(e.target.value)} placeholder="Antwort 1" />
-                  <input style={st.inp} value={opt2} onChange={e => setOpt2(e.target.value)} placeholder="Antwort 2" />
                   {opts.map((o, i) => (
-                    <input key={i} style={st.inp} value={o} onChange={e => { const next = [...opts]; next[i] = e.target.value; setOpts(next); }} placeholder={`Antwort ${i + 3}`} />
+                    <input
+                      key={i}
+                      style={st.inp}
+                      value={o}
+                      onChange={e => {
+                        const next = [...opts];
+                        next[i] = e.target.value;
+                        setOpts(next);
+                      }}
+                      placeholder={`Antwortmöglichkeit ${i + 1}...`}
+                    />
                   ))}
                   <button type="button" onClick={() => setOpts([...opts, ''])} style={{ background: '#e2e8f0', color: '#0f172a', border: 'none', borderRadius: '8px', padding: '8px 12px', fontWeight: 'bold', cursor: 'pointer', marginBottom: '6px' }}>+ Weitere Antwort</button>
                 </div>
