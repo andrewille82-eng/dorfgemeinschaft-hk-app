@@ -12,9 +12,9 @@ export async function sendDorfPush(title: string, body: string) {
   } catch (e) { console.error(e); }
 }
 
-export async function sendVorstandPush(title: string, body: string) {
+export async function sendRolePush(roles: string[], title: string, body: string) {
   try {
-    const { data } = await supabase.from('push_subs').select('sub').eq('role', 'vorstand');
+    const { data } = await supabase.from('push_subs').select('sub').in('role', roles);
     if (!data || data.length === 0) return;
     await fetch('/api/push', {
       method: 'POST',
@@ -22,4 +22,8 @@ export async function sendVorstandPush(title: string, body: string) {
       body: JSON.stringify({ title, body, subs: data.map((d: any) => d.sub) })
     });
   } catch (e) { console.error(e); }
+}
+
+export async function sendVorstandPush(title: string, body: string) {
+  return sendRolePush(['vorstand'], title, body);
 }
