@@ -72,7 +72,8 @@ export function VerleihTab({ profile }: { profile: any }) {
     await sendRolePush(
       ['geraetewart', 'vorstand'],
       `Verleih: ${item.name}`,
-      `${qty} Stk. an ${bName} (bis ${until_date}) • Ausgabe: ${profile.full_name}`
+      `${qty} Stk. an ${bName} (bis ${until_date}) • Ausgabe: ${profile.full_name}`,
+      'verleih'
     );
 
     loadItems();
@@ -91,7 +92,8 @@ export function VerleihTab({ profile }: { profile: any }) {
     await sendRolePush(
       ['geraetewart', 'vorstand'],
       `Rückgabe: ${item.name}`,
-      `${loan.qty} Stk. von ${loan.borrower} zurückerhalten (${profile.full_name})`
+      `${loan.qty} Stk. von ${loan.borrower} zurückerhalten (${profile.full_name})`,
+      'verleih'
     );
 
     loadItems();
