@@ -21,6 +21,8 @@ export function KalenderTab({ profile }: { profile: any }) {
     loadEvents();
   }, []);
 
+  const newestId = events.length > 0 ? Math.max(...events.map(e => Number(e.id) || 0)) : 0;
+
   const addEvent = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !date) return;
@@ -42,7 +44,8 @@ export function KalenderTab({ profile }: { profile: any }) {
 
     await sendDorfPush(
       `Neuer Termin: ${evTitle}`,
-      `${formattedDate} um ${time} Uhr${loc ? ' • ' + loc : ''}`
+      `${formattedDate} um ${time} Uhr${loc ? ' • ' + loc : ''}`,
+      'kalender'
     );
 
     setTitle('');
@@ -89,18 +92,24 @@ export function KalenderTab({ profile }: { profile: any }) {
 
       {events.length === 0 ? (
         <div style={st.card}>Noch keine Termine eingetragen.</div>
-      ) : events.map(ev => (
-        <div key={ev.id} style={st.card}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <b style={{ color: '#1b4332' }}>{new Date(ev.event_date + 'T00:00:00').toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' })} • {ev.event_time} Uhr</b>
-            {isVorstand && <button onClick={async () => { if (window.confirm('Termin entfernen?')) { await supabase.from('events').delete().eq('id', ev.id); loadEvents(); } }} style={{ background: 'none', border: 'none', color: '#b91c1c', fontWeight: 'bold', cursor: 'pointer' }}>✕</button>}
+      ) : events.map(ev => {
+        const isNewest = ev.id === newestId;
+        return (
+          <div key={ev.id} style={{ ...st.card, border: isNewest ? '2px solid #eab308' : 'none' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div>
+                {isNewest && <span style={{ background: '#eab308', color: '#1b4332', padding: '2px 8px', borderRadius: '6px', fontWeight: 'bold', fontSize: '14px', marginRight: '8px' }}>NEU</span>}
+                <b style={{ color: '#1b4332' }}>{new Date(ev.event_date + 'T00:00:00').toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' })} • {ev.event_time} Uhr</b>
+              </div>
+              {isVorstand && <button onClick={async () => { if (window.confirm('Termin entfernen?')) { await supabase.from('events').delete().eq('id', ev.id); loadEvents(); } }} style={{ background: 'none', border: 'none', color: '#b91c1c', fontWeight: 'bold', cursor: 'pointer' }}>✕</button>}
+            </div>
+            <div style={{ fontWeight: 'bold', margin: '4px 0' }}>{ev.title}</div>
+            {ev.location && <div style={{ color: '#475569' }}>Ort: {ev.location}</div>}
+            {ev.note && <p style={{ margin: '4px 0' }}>{ev.note}</p>}
+            <button onClick={() => downloadIcs(ev)} style={{ ...st.btn, marginTop: '8px', background: '#d8f3dc', color: '#1b4332', width: '100%' }}>+ In Handy-Kalender speichern</button>
           </div>
-          <div style={{ fontWeight: 'bold', margin: '4px 0' }}>{ev.title}</div>
-          {ev.location && <div style={{ color: '#475569' }}>Ort: {ev.location}</div>}
-          {ev.note && <p style={{ margin: '4px 0' }}>{ev.note}</p>}
-          <button onClick={() => downloadIcs(ev)} style={{ ...st.btn, marginTop: '8px', background: '#d8f3dc', color: '#1b4332', width: '100%' }}>+ In Handy-Kalender speichern</button>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
