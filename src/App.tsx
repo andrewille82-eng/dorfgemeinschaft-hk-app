@@ -22,7 +22,10 @@ function urlBase64ToUint8Array(base64String: string) {
 export default function App() {
   const [session, setSession] = useState<any>(null);
   const [profile, setProfile] = useState<any>(null);
-  const [tab, setTab] = useState('aktuelles');
+  const [tab, setTab] = useState(() => {
+    const p = new URLSearchParams(window.location.search).get('tab');
+    return p || 'aktuelles';
+  });
   const [unread, setUnread] = useState<Record<string, boolean>>({});
 
   const syncPushRole = async (userRole: string) => {
