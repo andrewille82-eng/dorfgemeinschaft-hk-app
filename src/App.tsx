@@ -25,9 +25,24 @@ export default function App() {
   const [tab, setTab] = useState('aktuelles');
   const [unread, setUnread] = useState<Record<string, boolean>>({});
 
+  const syncPushRole = async (userRole: string) => {
+    try {
+      if (!('serviceWorker' in navigator)) return;
+      const reg = await navigator.serviceWorker.getRegistration('/sw.js');
+      const sub = await reg?.pushManager.getSubscription();
+      if (sub) {
+        const jsonSub = sub.toJSON();
+        await supabase.from('push_subs').upsert({ endpoint: jsonSub.endpoint, sub: jsonSub, role: userRole });
+      }
+    } catch (_) {}
+  };
+
   const loadProfile = async (uid: string) => {
     const { data } = await supabase.from('profiles').select('*').eq('id', uid).single();
-    if (data) setProfile(data);
+    if (data) {
+      setProfile(data);
+      syncPushRole(data.role);
+    }
   };
 
   useEffect(() => {
@@ -70,8 +85,7 @@ export default function App() {
       });
       const jsonSub = sub.toJSON();
       await supabase.from('push_subs').upsert({ endpoint: jsonSub.endpoint, sub: jsonSub, role: profile.role });
-
-      window.alert('Super! Dieses Smartphone erhaelt ab sofort Dorf-Benachrichtigungen!');
+      window.alert(`Super! Benachrichtigungen sind fuer deine Rolle (${profile.role.toUpperCase()}) aktiv!`);
     } catch (e: any) {
       window.alert('Fehler: ' + e.message);
     }
