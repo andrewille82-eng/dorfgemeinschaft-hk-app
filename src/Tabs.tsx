@@ -49,7 +49,7 @@ export function GruppenTab({ profile }: any) {
     if (!txt.trim() || !grp) return;
     const msgText = txt.trim();
     await supabase.from('messages').insert({ channel: grp, sender_name: profile.full_name, text: msgText, is_vorstand_only: false });
-    await sendDorfPush(`${grp} (${profile.full_name})`, msgText);
+    await sendDorfPush(`${grp} (${profile.full_name})`, msgText, 'gruppen');
     setTxt('');
     loadMsgs(grp);
   };
@@ -74,15 +74,21 @@ export function GruppenTab({ profile }: any) {
 
       {grp ? (
         <div>
-          {msgs.map(m => (
-            <div key={m.id} style={{ borderBottom: '1px solid #eee', padding: '8px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-              <div>
-                <div><b>{m.sender_name}:</b> {m.text}</div>
-                <small style={{ color: '#64748b' }}>{new Date(m.created_at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</small>
+          {msgs.map((m, idx) => {
+            const isLast = idx === msgs.length - 1;
+            return (
+              <div key={m.id} style={{ borderBottom: '1px solid #eee', padding: '8px', borderRadius: isLast ? '8px' : '0', background: isLast ? '#fefce8' : 'transparent', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                <div>
+                  <div>
+                    {isLast && <span style={{ background: '#eab308', color: '#1b4332', padding: '1px 6px', borderRadius: '5px', fontWeight: 'bold', fontSize: '13px', marginRight: '6px' }}>NEU</span>}
+                    <b>{m.sender_name}:</b> {m.text}
+                  </div>
+                  <small style={{ color: '#64748b' }}>{new Date(m.created_at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</small>
+                </div>
+                {isVorstand && <button onClick={async () => { await supabase.from('messages').delete().eq('id', m.id); loadMsgs(grp); }} style={{ background: 'none', border: 'none', color: '#b91c1c', fontWeight: 'bold', cursor: 'pointer', flexShrink: 0 }}>✕</button>}
               </div>
-              {isVorstand && <button onClick={async () => { await supabase.from('messages').delete().eq('id', m.id); loadMsgs(grp); }} style={{ background: 'none', border: 'none', color: '#b91c1c', fontWeight: 'bold', cursor: 'pointer', flexShrink: 0 }}>✕</button>}
-            </div>
-          ))}
+            );
+          })}
           <div style={{ marginTop: '10px' }}>
             <input value={txt} onChange={e => setTxt(e.target.value)} placeholder="Nachricht..." style={st.inp} />
             <button onClick={sendMsg} style={{ ...st.btn, width: '100%' }}>Senden</button>
@@ -115,10 +121,13 @@ export function PlanerTab({ profile }: any) {
     await sendRolePush(
       ['festkomitee', 'vorstand'],
       `Planer (${eventName})`,
-      `Neue Aufgabe: ${title} (${who})`
+      `Neue Aufgabe: ${title} (${who})`,
+      'planer'
     );
     loadTasks();
   };
+
+  const eventTasks = tasks.filter(t => t.event_name === ev);
 
   return (
     <div style={st.card}>
@@ -138,15 +147,21 @@ export function PlanerTab({ profile }: any) {
         {isVorstand && ev && <button onClick={async () => { if (window.confirm(`Event "${ev}" entfernen?`)) { await supabase.from('tasks').delete().eq('event_name', ev); loadTasks(); } }} style={{ background: '#fee2e2', color: '#b91c1c', border: 'none', borderRadius: '6px', padding: '6px 10px', fontWeight: 'bold', cursor: 'pointer', flexShrink: 0 }}>Event entfernen</button>}
       </div>
 
-      {tasks.filter(t => t.event_name === ev).map(t => (
-        <div key={t.id} style={{ padding: '10px', margin: '8px 0', background: '#f1f5f9', borderRadius: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-          <div onClick={async () => { const next = t.status === 'Offen' ? 'In Arbeit' : t.status === 'In Arbeit' ? 'Erledigt' : 'Offen'; await supabase.from('tasks').update({ status: next }).eq('id', t.id); loadTasks(); }} style={{ flex: 1, cursor: 'pointer' }}>
-            <div style={{ textDecoration: t.status === 'Erledigt' ? 'line-through' : 'none' }}>{t.title} ({t.owner})</div>
-            <b style={{ color: t.status === 'Erledigt' ? '#15803d' : '#b45309' }}>{t.status}</b>
+      {eventTasks.map((t, idx) => {
+        const isLast = idx === eventTasks.length - 1;
+        return (
+          <div key={t.id} style={{ padding: '10px', margin: '8px 0', background: isLast ? '#fefce8' : '#f1f5f9', border: isLast ? '1px solid #eab308' : 'none', borderRadius: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+            <div onClick={async () => { const next = t.status === 'Offen' ? 'In Arbeit' : t.status === 'In Arbeit' ? 'Erledigt' : 'Offen'; await supabase.from('tasks').update({ status: next }).eq('id', t.id); loadTasks(); }} style={{ flex: 1, cursor: 'pointer' }}>
+              <div style={{ textDecoration: t.status === 'Erledigt' ? 'line-through' : 'none' }}>
+                {isLast && <span style={{ background: '#eab308', color: '#1b4332', padding: '1px 6px', borderRadius: '5px', fontWeight: 'bold', fontSize: '13px', marginRight: '6px' }}>NEU</span>}
+                {t.title} ({t.owner})
+              </div>
+              <b style={{ color: t.status === 'Erledigt' ? '#15803d' : '#b45309' }}>{t.status}</b>
+            </div>
+            {isVorstand && <button onClick={async () => { await supabase.from('tasks').delete().eq('id', t.id); loadTasks(); }} style={{ background: 'none', border: 'none', color: '#b91c1c', fontWeight: 'bold', cursor: 'pointer', flexShrink: 0 }}>✕</button>}
           </div>
-          {isVorstand && <button onClick={async () => { await supabase.from('tasks').delete().eq('id', t.id); loadTasks(); }} style={{ background: 'none', border: 'none', color: '#b91c1c', fontWeight: 'bold', cursor: 'pointer', flexShrink: 0 }}>✕</button>}
-        </div>
-      ))}
+        );
+      })}
 
       {isVorstand && (
         <div style={{ marginTop: '12px', borderTop: '1px solid #cbd5e1', paddingTop: '10px' }}>
