@@ -8,7 +8,7 @@ import { GruppenTab, PlanerTab } from './Tabs';
 import { VorstandTab } from './VorstandTab';
 import { VerleihTab } from './VerleihTab';
 import { ToilettenwagenTab } from './ToilettenwagenTab';
-import { AdminTab, ADMIN_NAME } from './AdminTab';
+import { AdminTab, ADMIN_NAMES } from './AdminTab';
 
 const VAPID_PUBLIC = 'BBrVRVjPskgdWMspbVmB_lX8YDqW2U7Gzr-In48llLZUwdWEuJYhJX0BjaimPdKEobzANbVmkcvqjmkaQbbUAN0';
 
@@ -106,7 +106,7 @@ export default function App() {
   if (!session || !profile) return <AuthScreen />;
 
   const role = profile.role;
-  const isAdmin = profile.full_name === ADMIN_NAME;
+  const isAdmin = ADMIN_NAMES.includes(profile.full_name);
   const visibleTabs = [
     'aktuelles',
     'kalender',
