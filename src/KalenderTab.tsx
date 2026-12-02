@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from './supabase';
 import { st } from './data';
+import { sendDorfPush } from './push';
 
 export function KalenderTab({ profile }: { profile: any }) {
   const [events, setEvents] = useState<any[]>([]);
@@ -23,7 +24,27 @@ export function KalenderTab({ profile }: { profile: any }) {
   const addEvent = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !date) return;
-    await supabase.from('events').insert({ title: title.trim(), event_date: date, event_time: time, location: loc, note });
+    const evTitle = title.trim();
+    const formattedDate = new Date(date + 'T00:00:00').toLocaleDateString('de-DE', {
+      weekday: 'short',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    });
+
+    await supabase.from('events').insert({
+      title: evTitle,
+      event_date: date,
+      event_time: time,
+      location: loc,
+      note
+    });
+
+    await sendDorfPush(
+      `Neuer Termin: ${evTitle}`,
+      `${formattedDate} um ${time} Uhr${loc ? ' • ' + loc : ''}`
+    );
+
     setTitle('');
     setDate('');
     setNote('');
