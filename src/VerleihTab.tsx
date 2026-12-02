@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from './supabase';
 import { st } from './data';
+import { sendRolePush } from './push';
 
 export function VerleihTab({ profile }: { profile: any }) {
   const [items, setItems] = useState<any[]>([]);
@@ -55,9 +56,10 @@ export function VerleihTab({ profile }: { profile: any }) {
     }
 
     const until_date = window.prompt('Geplante Rueckgabe am? (z. B. 15.06.)') || 'Offen';
+    const bName = borrower.trim();
     const nextLoans = [
       ...loans,
-      { id: Date.now().toString(), borrower: borrower.trim(), qty, until_date, issued_by: profile.full_name }
+      { id: Date.now().toString(), borrower: bName, qty, until_date, issued_by: profile.full_name }
     ];
 
     await supabase.from('inventory').update({
@@ -67,18 +69,31 @@ export function VerleihTab({ profile }: { profile: any }) {
       issued_by: ''
     }).eq('id', item.id);
 
+    await sendRolePush(
+      ['geraetewart', 'vorstand'],
+      `Verleih: ${item.name}`,
+      `${qty} Stk. an ${bName} (bis ${until_date}) • Ausgabe: ${profile.full_name}`
+    );
+
     loadItems();
   };
 
-  const takeBack = async (item: any, loanId: string) => {
+  const takeBack = async (item: any, loan: any) => {
     if (!window.confirm('Diese Ausleihe als zurueckgegeben markieren?')) return;
-    const nextLoans = getLoans(item).filter((l: any) => l.id !== loanId);
+    const nextLoans = getLoans(item).filter((l: any) => l.id !== loan.id);
     await supabase.from('inventory').update({
       loans: nextLoans,
       borrower: '',
       until_date: '',
       issued_by: ''
     }).eq('id', item.id);
+
+    await sendRolePush(
+      ['geraetewart', 'vorstand'],
+      `Rückgabe: ${item.name}`,
+      `${loan.qty} Stk. von ${loan.borrower} zurückerhalten (${profile.full_name})`
+    );
+
     loadItems();
   };
 
@@ -139,7 +154,7 @@ export function VerleihTab({ profile }: { profile: any }) {
                       <div><b>{l.qty} Stk.</b> an <b>{l.borrower}</b> (bis {l.until_date})</div>
                       {l.issued_by && <small style={{ color: '#64748b' }}>Ausgabe: {l.issued_by}</small>}
                     </div>
-                    <button onClick={() => takeBack(item, l.id)} style={{ background: '#eab308', color: '#1b4332', border: 'none', borderRadius: '8px', padding: '6px 10px', fontWeight: 'bold', cursor: 'pointer', flexShrink: 0 }}>Rueckgabe</button>
+                    <button onClick={() => takeBack(item, l)} style={{ background: '#eab308', color: '#1b4332', border: 'none', borderRadius: '8px', padding: '6px 10px', fontWeight: 'bold', cursor: 'pointer', flexShrink: 0 }}>Rueckgabe</button>
                   </div>
                 ))}
               </div>
