@@ -31,7 +31,7 @@ export default function App() {
   const syncPushRole = async (userRole: string) => {
     try {
       if (!('serviceWorker' in navigator)) return;
-      const reg = await navigator.serviceWorker.getRegistration('/sw.js');
+      const reg = await navigator.serviceWorker.getRegistration();
       const sub = await reg?.pushManager.getSubscription();
       if (sub) {
         const jsonSub = sub.toJSON();
@@ -80,7 +80,11 @@ export default function App() {
         window.alert('Bitte Benachrichtigungen im Browser zulassen.');
         return;
       }
-      const reg = await navigator.serviceWorker.register('/sw.js');
+      const oldRegs = await navigator.serviceWorker.getRegistrations();
+      for (const r of oldRegs) {
+        await r.unregister();
+      }
+      const reg = await navigator.serviceWorker.register('/sw.js?v=2');
       await navigator.serviceWorker.ready;
       const sub = await reg.pushManager.subscribe({
         userVisibleOnly: true,
