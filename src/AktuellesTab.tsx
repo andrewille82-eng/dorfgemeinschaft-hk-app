@@ -59,7 +59,8 @@ export function AktuellesTab({ profile }: { profile: any }) {
 
     await sendDorfPush(
       isPoll ? `Neue Umfrage: ${postTitle}` : `Neuer Beitrag: ${postTitle}`,
-      postBody || 'Jetzt in der Vereins-App ansehen'
+      postBody || 'Jetzt in der Vereins-App ansehen',
+      'aktuelles'
     );
 
     setTitle('');
@@ -134,10 +135,13 @@ export function AktuellesTab({ profile }: { profile: any }) {
         </div>
       )}
 
-      {posts.map(p => (
-        <div key={p.id} style={st.card}>
+      {posts.map((p, idx) => (
+        <div key={p.id} style={{ ...st.card, border: idx === 0 ? '2px solid #eab308' : 'none' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <small style={{ color: '#64748b' }}>{p.meta}</small>
+            <div>
+              {idx === 0 && <span style={{ background: '#eab308', color: '#1b4332', padding: '2px 8px', borderRadius: '6px', fontWeight: 'bold', fontSize: '14px', marginRight: '8px' }}>NEU</span>}
+              <small style={{ color: '#64748b' }}>{p.meta}</small>
+            </div>
             {isVorstand && (
               <button onClick={async () => { if (window.confirm('Beitrag löschen?')) { await supabase.from('posts').delete().eq('id', p.id); loadPosts(); } }} style={{ background: 'none', border: 'none', color: '#b91c1c', fontWeight: 'bold', cursor: 'pointer' }}>✕</button>
             )}
