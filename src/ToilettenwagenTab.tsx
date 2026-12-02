@@ -26,6 +26,8 @@ export function ToilettenwagenTab({ profile }: { profile: any }) {
     return <div style={st.card}>Nur fuer Team Toilettenwagen und Vorstand sichtbar.</div>;
   }
 
+  const newestId = bookings.length > 0 ? Math.max(...bookings.map(b => Number(b.id) || 0)) : 0;
+
   const fmtDate = (d: string) =>
     new Date(d + 'T00:00:00').toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
 
@@ -49,7 +51,8 @@ export function ToilettenwagenTab({ profile }: { profile: any }) {
     await sendRolePush(
       ['toilettenwagen', 'geraetewart', 'vorstand'],
       `Toilettenwagen vermietet: ${rName}`,
-      `${fmtDate(dateFrom)} bis ${fmtDate(dateTo)} • Aufbau ${setupTime} Uhr (${rAddr})`
+      `${fmtDate(dateFrom)} bis ${fmtDate(dateTo)} • Aufbau ${setupTime} Uhr (${rAddr})`,
+      'toilettenwagen'
     );
 
     setRenter('');
@@ -71,7 +74,8 @@ export function ToilettenwagenTab({ profile }: { profile: any }) {
     await sendRolePush(
       ['toilettenwagen', 'geraetewart', 'vorstand'],
       `Toilettenwagen (${b.renter})`,
-      joining ? `${me} übernimmt: ${taskLabel}` : `${me} hat sich ausgetragen: ${taskLabel}`
+      joining ? `${me} übernimmt: ${taskLabel}` : `${me} hat sich ausgetragen: ${taskLabel}`,
+      'toilettenwagen'
     );
 
     loadBookings();
@@ -130,11 +134,15 @@ export function ToilettenwagenTab({ profile }: { profile: any }) {
         const setupList: string[] = Array.isArray(b.setup_helpers) ? b.setup_helpers : [];
         const teardownList: string[] = Array.isArray(b.teardown_helpers) ? b.teardown_helpers : [];
         const me = profile.full_name;
+        const isNewest = b.id === newestId;
 
         return (
-          <div key={b.id} style={st.card}>
+          <div key={b.id} style={{ ...st.card, border: isNewest ? '2px solid #eab308' : 'none' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <small style={{ color: '#1b4332', fontWeight: 'bold' }}>WAGEN VERMIETET</small>
+              <div>
+                {isNewest && <span style={{ background: '#eab308', color: '#1b4332', padding: '2px 8px', borderRadius: '6px', fontWeight: 'bold', fontSize: '14px', marginRight: '8px' }}>NEU</span>}
+                <small style={{ color: '#1b4332', fontWeight: 'bold' }}>WAGEN VERMIETET</small>
+              </div>
               {isVorstand && (
                 <button onClick={async () => { if (window.confirm('Eintrag loeschen?')) { await supabase.from('toilettenwagen').delete().eq('id', b.id); loadBookings(); } }} style={{ background: 'none', border: 'none', color: '#b91c1c', fontWeight: 'bold', cursor: 'pointer' }}>✕</button>
               )}
