@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from './supabase';
 import { st } from './data';
+import { sendRolePush } from './push';
 
 export function ToilettenwagenTab({ profile }: { profile: any }) {
   const [bookings, setBookings] = useState<any[]>([]);
@@ -25,19 +26,32 @@ export function ToilettenwagenTab({ profile }: { profile: any }) {
     return <div style={st.card}>Nur fuer Team Toilettenwagen und Vorstand sichtbar.</div>;
   }
 
+  const fmtDate = (d: string) =>
+    new Date(d + 'T00:00:00').toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
+
   const addBooking = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!renter.trim() || !dateFrom || !dateTo || !address.trim()) return;
+    const rName = renter.trim();
+    const rAddr = address.trim();
+
     await supabase.from('toilettenwagen').insert({
-      renter: renter.trim(),
+      renter: rName,
       date_from: dateFrom,
       date_to: dateTo,
       setup_time: setupTime,
-      address: address.trim(),
+      address: rAddr,
       phone: phone.trim(),
       setup_helpers: [],
       teardown_helpers: []
     });
+
+    await sendRolePush(
+      ['toilettenwagen', 'geraetewart', 'vorstand'],
+      `Toilettenwagen vermietet: ${rName}`,
+      `${fmtDate(dateFrom)} bis ${fmtDate(dateTo)} • Aufbau ${setupTime} Uhr (${rAddr})`
+    );
+
     setRenter('');
     setDateFrom('');
     setDateTo('');
@@ -49,8 +63,17 @@ export function ToilettenwagenTab({ profile }: { profile: any }) {
   const toggleHelper = async (b: any, field: 'setup_helpers' | 'teardown_helpers') => {
     const me = profile.full_name;
     const current: string[] = Array.isArray(b[field]) ? b[field] : [];
-    const updated = current.includes(me) ? current.filter(n => n !== me) : [...current, me];
+    const joining = !current.includes(me);
+    const updated = joining ? [...current, me] : current.filter(n => n !== me);
     await supabase.from('toilettenwagen').update({ [field]: updated }).eq('id', b.id);
+
+    const taskLabel = field === 'setup_helpers' ? 'Bringen & Aufbauen' : 'Abbauen & Abholen';
+    await sendRolePush(
+      ['toilettenwagen', 'geraetewart', 'vorstand'],
+      `Toilettenwagen (${b.renter})`,
+      joining ? `${me} übernimmt: ${taskLabel}` : `${me} hat sich ausgetragen: ${taskLabel}`
+    );
+
     loadBookings();
   };
 
@@ -76,9 +99,6 @@ export function ToilettenwagenTab({ profile }: { profile: any }) {
     a.download = `Toilettenwagen_${b.renter.replace(/[^a-zA-Z0-9]/g, '_')}.ics`;
     a.click();
   };
-
-  const fmtDate = (d: string) =>
-    new Date(d + 'T00:00:00').toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
 
   return (
     <div>
@@ -150,4 +170,3 @@ export function ToilettenwagenTab({ profile }: { profile: any }) {
     </div>
   );
 }
-
