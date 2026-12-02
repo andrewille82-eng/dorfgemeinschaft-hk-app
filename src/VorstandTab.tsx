@@ -13,7 +13,7 @@ export function VorstandTab({ profile }: { profile: any }) {
   ]);
 
   const loadData = async () => {
-    const { data: msgs } = await supabase.from('messages').select('*').eq('is_vorstand_only', true).order('created_at', { ascending: true });
+    const { data: msgs } = await supabase.from('messages').select('*').eq('is_vorstand_only', true).order('created_at', { ascending: false });
     if (msgs) setVMsgs(msgs);
   };
 
@@ -57,19 +57,25 @@ export function VorstandTab({ profile }: { profile: any }) {
 
       <div style={st.card}>
         <b>Vorstands-Kanal (Live)</b>
-        {vMsgs.map(m => (
-          <div key={m.id} style={{ background: '#fffbeb', padding: '8px', margin: '6px 0', borderRadius: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-            <div>
-              <div><b>{m.sender_name}:</b> {m.text}</div>
-              <small style={{ color: '#92400e' }}>{new Date(m.created_at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</small>
-            </div>
-            <button onClick={async () => { await supabase.from('messages').delete().eq('id', m.id); loadData(); }} style={{ background: 'none', border: 'none', color: '#b91c1c', fontWeight: 'bold', cursor: 'pointer', flexShrink: 0 }}>✕</button>
-          </div>
-        ))}
-        <div style={{ marginTop: '10px' }}>
-          <input value={vTxt} onChange={e => setVTxt(e.target.value)} placeholder="Intern..." style={st.inp} />
+        <div style={{ margin: '10px 0 12px 0', paddingBottom: '12px', borderBottom: '1px solid #cbd5e1' }}>
+          <input value={vTxt} onChange={e => setVTxt(e.target.value)} placeholder="Intern schreiben..." style={st.inp} />
           <button onClick={sendVMsg} style={{ ...st.btn, width: '100%' }}>Senden</button>
         </div>
+        {vMsgs.map((m, idx) => {
+          const isNewest = idx === 0;
+          return (
+            <div key={m.id} style={{ background: isNewest ? '#fefce8' : '#fffbeb', border: isNewest ? '1px solid #eab308' : 'none', padding: '8px', margin: '6px 0', borderRadius: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+              <div>
+                <div>
+                  {isNewest && <span style={{ background: '#eab308', color: '#1b4332', padding: '1px 6px', borderRadius: '5px', fontWeight: 'bold', fontSize: '13px', marginRight: '6px' }}>NEU</span>}
+                  <b>{m.sender_name}:</b> {m.text}
+                </div>
+                <small style={{ color: '#92400e' }}>{new Date(m.created_at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</small>
+              </div>
+              <button onClick={async () => { await supabase.from('messages').delete().eq('id', m.id); loadData(); }} style={{ background: 'none', border: 'none', color: '#b91c1c', fontWeight: 'bold', cursor: 'pointer', flexShrink: 0 }}>✕</button>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
