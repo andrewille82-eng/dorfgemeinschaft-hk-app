@@ -2,10 +2,11 @@ import { useState, useEffect } from 'react';
 import { supabase } from './supabase';
 import { st } from './data';
 
-export const ADMIN_NAME = 'André Wille';
+export const ADMIN_NAMES = ['André Wille', 'Thorsten Koch'];
 
 export function AdminTab({ profile }: { profile: any }) {
   const [members, setMembers] = useState<any[]>([]);
+  const isAdmin = ADMIN_NAMES.includes(profile?.full_name);
 
   const loadMembers = async () => {
     const { data } = await supabase.from('profiles').select('*').order('full_name');
@@ -13,11 +14,11 @@ export function AdminTab({ profile }: { profile: any }) {
   };
 
   useEffect(() => {
-    if (profile?.full_name === ADMIN_NAME) loadMembers();
-  }, [profile]);
+    if (isAdmin) loadMembers();
+  }, [isAdmin]);
 
-  if (profile?.full_name !== ADMIN_NAME) {
-    return <div style={st.card}>Nur fuer Admin sichtbar.</div>;
+  if (!isAdmin) {
+    return <div style={st.card}>Nur fuer Admins sichtbar.</div>;
   }
 
   const changeRole = async (id: string, newRole: string) => {
