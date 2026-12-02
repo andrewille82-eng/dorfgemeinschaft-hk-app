@@ -1,4 +1,4 @@
-const BASE_URL = 'https://vercel.app';
+const BASE_URL = 'https://dorfgemeinschaft-hk-app.vercel.app';
 
 self.addEventListener('push', (event) => {
   const data = event.data ? event.data.json() : {};
