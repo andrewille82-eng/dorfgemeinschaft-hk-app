@@ -135,7 +135,6 @@ export function ToilettenwagenTab({ profile }: { profile: any }) {
                 Zurueckgenommen durch: {b.returned_by} ({retTime})
               </div>
             )}
-
             {subTab === 'aktuell' && <button onClick={() => downloadIcs(b)} style={{ ...st.btn, margin: '8px 0', background: '#fef08a', color: '#1b4332', width: '100%', border: '1px solid #eab308' }}>In Handy-Kalender speichern</button>}
 
             <div style={{ marginTop: '6px' }}><b>Adresse:</b> <a href={`https://google.com{encodeURIComponent(b.address)}`} target="_blank" rel="noreferrer" style={{ color: '#1b4332', fontWeight: 'bold' }}>{b.address}</a></div>
@@ -143,16 +142,24 @@ export function ToilettenwagenTab({ profile }: { profile: any }) {
 
             <div style={{ marginTop: '10px', background: '#f8fafc', padding: '10px', borderRadius: '8px', border: '1px solid #cbd5e1' }}>
               <b>1. Bringen & Aufbauen:</b>
-<div style={{ margin: '4px 0' }}>{sList.length > 0 ? sList.join(', ') : 'Niemand eingetragen'}
-{subTab === 'aktuell' && <button onClick={() => toggleHelper(b, 'setup_helpers')} style={{ ...st.btn, width: '100%', background: sList.includes(me) ? '#fee2e2' : '#d8f3dc', color: sList.includes(me) ? '#b91c1c' : '#1b4332' }}>{sList.includes(me) ? 'Austragen' : '+ Melden'}}
-<div style={{ marginTop: '8px', background: '#f8fafc', padding: '10px', borderRadius: '8px', border: '1px solid #cbd5e1' }}>
-2. Abbauen & Abholen:
-<div style={{ margin: '4px 0' }}>{tList.length > 0 ? tList.join(', ') : 'Niemand eingetragen'}
-{subTab === 'aktuell' && <button onClick={() => toggleHelper(b, 'teardown_helpers')} style={{ ...st.btn, width: '100%', background: tList.includes(me) ? '#fee2e2' : '#d8f3dc', color: tList.includes(me) ? '#b91c1c' : '#1b4332' }}>{tList.includes(me) ? 'Austragen' : '+ Melden'}}
-{!b.returned_by && <button onClick={() => markReturned(b)} style={{ ...st.btn, width: '100%', marginTop: '10px', background: '#eab308', color: '#1b4332' }}>Wagen zurueckgenommen}
+              <div style={{ margin: '4px 0' }}>{sList.length > 0 ? sList.join(', ') : 'Niemand eingetragen'}</div>
+              {subTab === 'aktuell' && <button onClick={() => toggleHelper(b, 'setup_helpers')} style={{ ...st.btn, width: '100%', background: sList.includes(me) ? '#fee2e2' : '#d8f3dc', color: sList.includes(me) ? '#b91c1c' : '#1b4332' }}>{sList.includes(me) ? 'Austragen' : '+ Melden'}</button>}
+            </div>
 
-);
-})}
+            <div style={{ marginTop: '8px', background: '#f8fafc', padding: '10px', borderRadius: '8px', border: '1px solid #cbd5e1' }}>
+              <b>2. Abbauen & Abholen:</b>
+              <div style={{ margin: '4px 0' }}>{tList.length > 0 ? tList.join(', ') : 'Niemand eingetragen'}</div>
+              {subTab === 'aktuell' && <button onClick={() => toggleHelper(b, 'teardown_helpers')} style={{ ...st.btn, width: '100%', background: tList.includes(me) ? '#fee2e2' : '#d8f3dc', color: tList.includes(me) ? '#b91c1c' : '#1b4332' }}>{tList.includes(me) ? 'Austragen' : '+ Melden'}</button>}
+            </div>
+
+            {!b.returned_by && <button onClick={() => markReturned(b)} style={{ ...st.btn, width: '100%', marginTop: '10px', background: '#eab308', color: '#1b4332' }}>Wagen zurueckgenommen</button>}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 
 );
 }
