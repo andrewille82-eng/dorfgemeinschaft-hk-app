@@ -14,7 +14,11 @@ export function ToilettenwagenTab({ profile }: { profile: any }) {
   const isVorstand = profile?.role === 'vorstand';
 
   const loadBookings = async () => {
-    const { data } = await supabase.from('toilettenwagen').select('*').order('date_from', { ascending: true });
+    const { data } = await supabase
+      .from('toilettenwagen')
+      .select('*')
+      .order('date_from', { ascending: true })
+      .order('setup_time', { ascending: true });
     if (data) setBookings(data);
   };
 
@@ -34,6 +38,24 @@ export function ToilettenwagenTab({ profile }: { profile: any }) {
   const addBooking = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!renter.trim() || !dateFrom || !dateTo || !address.trim()) return;
+
+    if (dateTo < dateFrom) {
+      window.alert('Das "Bis-Datum" darf nicht vor dem "Von-Datum" liegen.');
+      return;
+    }
+
+    const { data: existing } = await supabase.from('toilettenwagen').select('*');
+    const conflict = (existing || []).find(
+      (b: any) => dateFrom <= b.date_to && dateTo >= b.date_from
+    );
+
+    if (conflict) {
+      window.alert(
+        `Doppelbuchung verhindert!\n\nDer Toilettenwagen ist in diesem Zeitraum bereits vermietet an:\n${conflict.renter} (${fmtDate(conflict.date_from)} bis ${fmtDate(conflict.date_to)}).`
+      );
+      return;
+    }
+
     const rName = renter.trim();
     const rAddr = address.trim();
 
@@ -104,6 +126,10 @@ export function ToilettenwagenTab({ profile }: { profile: any }) {
     a.click();
   };
 
+  const sortedBookings = [...bookings].sort((a, b) =>
+    String(a.date_from || '').localeCompare(String(b.date_from || ''))
+  );
+
   return (
     <div>
       {isVorstand && (
@@ -128,9 +154,9 @@ export function ToilettenwagenTab({ profile }: { profile: any }) {
         </form>
       )}
 
-      {bookings.length === 0 ? (
+      {sortedBookings.length === 0 ? (
         <div style={st.card}>Aktuell keine Vermietungen fuer den Toilettenwagen eingetragen.</div>
-      ) : bookings.map(b => {
+      ) : sortedBookings.map(b => {
         const setupList: string[] = Array.isArray(b.setup_helpers) ? b.setup_helpers : [];
         const teardownList: string[] = Array.isArray(b.teardown_helpers) ? b.teardown_helpers : [];
         const me = profile.full_name;
