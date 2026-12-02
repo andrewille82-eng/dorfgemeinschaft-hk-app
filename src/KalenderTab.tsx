@@ -21,7 +21,10 @@ export function KalenderTab({ profile }: { profile: any }) {
     loadEvents();
   }, []);
 
-  const newestId = events.length > 0 ? Math.max(...events.map(e => Number(e.id) || 0)) : 0;
+  const now = new Date();
+  const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const activeEvents = events.filter(ev => !ev.event_date || String(ev.event_date) >= todayIso);
+  const newestId = activeEvents.length > 0 ? Math.max(...activeEvents.map(e => Number(e.id) || 0)) : 0;
 
   const addEvent = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -90,9 +93,9 @@ export function KalenderTab({ profile }: { profile: any }) {
         </form>
       )}
 
-      {events.length === 0 ? (
-        <div style={st.card}>Noch keine Termine eingetragen.</div>
-      ) : events.map(ev => {
+      {activeEvents.length === 0 ? (
+        <div style={st.card}>Noch keine anstehenden Termine eingetragen.</div>
+      ) : activeEvents.map(ev => {
         const isNewest = ev.id === newestId;
         return (
           <div key={ev.id} style={{ ...st.card, border: isNewest ? '2px solid #eab308' : 'none' }}>
