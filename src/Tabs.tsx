@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from './supabase';
 import { st } from './data';
-import { sendDorfPush } from './push';
+import { sendDorfPush, sendRolePush } from './push';
 
 export function GruppenTab({ profile }: any) {
   const [channels, setChannels] = useState<string[]>([]);
@@ -110,7 +110,13 @@ export function PlanerTab({ profile }: any) {
   const events = Array.from(new Set(['Dorffest', ...tasks.map(t => t.event_name), ...(newEv ? [] : [ev])])).filter(Boolean);
 
   const addTask = async (title: string, owner: string, eventName = ev) => {
-    await supabase.from('tasks').insert({ event_name: eventName, title, owner: owner || 'Offen', status: 'Offen' });
+    const who = owner || 'Offen';
+    await supabase.from('tasks').insert({ event_name: eventName, title, owner: who, status: 'Offen' });
+    await sendRolePush(
+      ['festkomitee', 'vorstand'],
+      `Planer (${eventName})`,
+      `Neue Aufgabe: ${title} (${who})`
+    );
     loadTasks();
   };
 
