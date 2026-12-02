@@ -15,13 +15,14 @@ export default async function handler(req, res) {
       privKey
     );
 
-    const { title, body, subs } = req.body || {};
+    const { title, body, subs, tab } = req.body || {};
     if (!Array.isArray(subs) || subs.length === 0) {
       return res.status(400).json({ error: 'Keine Empfaenger uebergeben.' });
     }
 
+    const payload = JSON.stringify({ title, body, tab: tab || 'aktuelles' });
     const results = await Promise.allSettled(
-      subs.map((s) => webpush.sendNotification(s, JSON.stringify({ title, body })))
+      subs.map((s) => webpush.sendNotification(s, payload))
     );
 
     const failed = results.filter((r) => r.status === 'rejected').map((r) => r.reason?.message || 'Fehler');
