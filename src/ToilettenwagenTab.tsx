@@ -159,7 +159,3 @@ export function ToilettenwagenTab({ profile }: { profile: any }) {
     </div>
   );
 }
-
-
-);
-}
