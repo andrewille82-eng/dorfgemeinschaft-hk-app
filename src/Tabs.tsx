@@ -22,7 +22,7 @@ export function GruppenTab({ profile }: any) {
 
   const loadMsgs = async (ch: string) => {
     if (!ch) return;
-    const { data } = await supabase.from('messages').select('*').eq('channel', ch).eq('is_vorstand_only', false).order('created_at', { ascending: true });
+    const { data } = await supabase.from('messages').select('*').eq('channel', ch).eq('is_vorstand_only', false).order('created_at', { ascending: false });
     if (data) setMsgs(data);
   };
 
@@ -74,13 +74,18 @@ export function GruppenTab({ profile }: any) {
 
       {grp ? (
         <div>
+          <div style={{ marginBottom: '12px', paddingBottom: '12px', borderBottom: '1px solid #cbd5e1' }}>
+            <input value={txt} onChange={e => setTxt(e.target.value)} placeholder="Nachricht schreiben..." style={st.inp} />
+            <button onClick={sendMsg} style={{ ...st.btn, width: '100%' }}>Senden</button>
+          </div>
+
           {msgs.map((m, idx) => {
-            const isLast = idx === msgs.length - 1;
+            const isNewest = idx === 0;
             return (
-              <div key={m.id} style={{ borderBottom: '1px solid #eee', padding: '8px', borderRadius: isLast ? '8px' : '0', background: isLast ? '#fefce8' : 'transparent', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+              <div key={m.id} style={{ borderBottom: '1px solid #eee', padding: '8px', marginBottom: '4px', borderRadius: isNewest ? '8px' : '0', background: isNewest ? '#fefce8' : 'transparent', border: isNewest ? '1px solid #eab308' : 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
                 <div>
                   <div>
-                    {isLast && <span style={{ background: '#eab308', color: '#1b4332', padding: '1px 6px', borderRadius: '5px', fontWeight: 'bold', fontSize: '13px', marginRight: '6px' }}>NEU</span>}
+                    {isNewest && <span style={{ background: '#eab308', color: '#1b4332', padding: '1px 6px', borderRadius: '5px', fontWeight: 'bold', fontSize: '13px', marginRight: '6px' }}>NEU</span>}
                     <b>{m.sender_name}:</b> {m.text}
                   </div>
                   <small style={{ color: '#64748b' }}>{new Date(m.created_at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</small>
@@ -89,10 +94,6 @@ export function GruppenTab({ profile }: any) {
               </div>
             );
           })}
-          <div style={{ marginTop: '10px' }}>
-            <input value={txt} onChange={e => setTxt(e.target.value)} placeholder="Nachricht..." style={st.inp} />
-            <button onClick={sendMsg} style={{ ...st.btn, width: '100%' }}>Senden</button>
-          </div>
         </div>
       ) : <p style={{ color: '#64748b' }}>Keine Kanäle vorhanden.</p>}
     </div>
