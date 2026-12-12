@@ -138,7 +138,7 @@ export function AktuellesTab({ profile }: { profile: any }) {
             : p.media_url.startsWith('data:video') ? <video src={p.media_url} controls style={{ width: '100%', borderRadius: '8px', marginTop: '6px' }} />
             : <a href={p.media_url} download={p.media_name || 'Datei'} style={{ display: 'inline-block', marginTop: '6px', background: '#d8f3dc', color: '#1b4332', padding: '8px 12px', borderRadius: '8px', fontWeight: 'bold', textDecoration: 'none' }}>Datei laden</a>
           )}
-          <ShiftBox post={p} profile={profile} onReload={loadPosts} />
+                <ShiftBox post={p} profile={profile} onReload={loadPosts} />
           {p.is_poll && p.votes && (
             <div style={{ marginTop: '8px' }}>
               {Object.entries(p.votes).map(([opt, voters]: [string, any]) => {
@@ -146,15 +146,16 @@ export function AktuellesTab({ profile }: { profile: any }) {
                 const chosen = list.includes(profile.id);
                 return (
                   <button key={opt} onClick={() => vote(p, opt)} style={{ display: 'flex', justifyContent: 'space-between', width: '100%', padding: '10px 12px', marginBottom: '6px', borderRadius: '8px', border: chosen ? '2px solid #1b4332' : '1px solid #cbd5e1', background: chosen ? '#d8f3dc' : '#f8fafc', color: '#0f172a', fontWeight: chosen ? 'bold' : 'normal', cursor: 'pointer' }}>
-{chosen ? '[x] ' : ''}{opt}
-{list.length}
-
-);
-})}
-
-)}
-
-))}
-
-);
+                    <span>{chosen ? '✓ ' : ''}{opt}</span>
+                    <b>{list.length}</b>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
 }
+
