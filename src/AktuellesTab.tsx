@@ -19,7 +19,7 @@ export function AktuellesTab({ profile }: { profile: any }) {
 
   const loadPosts = async () => {
     const { data, error } = await supabase.from('posts').select('*').order('id', { ascending: false });
-    if (error) return window.alert('Ladefehler posts: ' + error.message);
+    if (error) return window.alert('Ladefehler: ' + error.message);
     if (data) setPosts(data);
   };
 
@@ -45,23 +45,16 @@ export function AktuellesTab({ profile }: { profile: any }) {
       : [];
 
     const { error } = await supabase.from('posts').insert({
-      title: postTitle,
-      body: postBody,
-      meta: `${profile.full_name} • ${new Date().toLocaleDateString('de-DE')}`,
-      is_poll: isPoll,
-      votes,
-      shifts: cleanShifts,
-      ...(mediaUrl ? { media_url: mediaUrl, media_name: mediaName } : {})
+      title: postTitle, body: postBody, meta: `${profile.full_name} - ${new Date().toLocaleDateString('de-DE')}`,
+      is_poll: isPoll, votes, shifts: cleanShifts, ...(mediaUrl ? { media_url: mediaUrl, media_name: mediaName } : {})
     });
+    if (error) return window.alert('Speicherfehler: ' + error.message);
 
-    if (error) return window.alert('Speicherfehler posts: ' + error.message);
-
-    const pushTitle = isShiftEvent ? `Helfer-Schichten: ${postTitle}` : isPoll ? `Neue Umfrage: ${postTitle}` : `Neuer Beitrag: ${postTitle}`;
-    await sendDorfPush(pushTitle, postBody || 'Jetzt in der Vereins-App ansehen', 'aktuelles');
+    const pTitle = isShiftEvent ? `Helfer-Schichten: ${postTitle}` : isPoll ? `Neue Umfrage: ${postTitle}` : `Neuer Beitrag: ${postTitle}`;
+    await sendDorfPush(pTitle, postBody || 'Jetzt in der Vereins-App ansehen', 'aktuelles');
 
     setTitle(''); setBody(''); setMediaUrl(''); setMediaName('');
-    setIsPoll(false); setOpts(['', '']);
-    setIsShiftEvent(false); setShifts([{ label: '', max: 2 }]);
+    setIsPoll(false); setOpts(['', '']); setIsShiftEvent(false); setShifts([{ label: '', max: 2 }]);
     setOpenForm(false);
     loadPosts();
   };
@@ -82,24 +75,20 @@ export function AktuellesTab({ profile }: { profile: any }) {
       {isVorstand && (
         <div style={{ margin: '12px' }}>
           <button onClick={() => setOpenForm(!openForm)} style={{ width: '100%', background: '#eab308', color: '#1b4332', border: 'none', borderRadius: '10px', padding: '12px', fontWeight: 'bold', cursor: 'pointer' }}>
-            {openForm ? '✕ Schließen' : '+ Neuer Beitrag / Event / Umfrage'}
+            {openForm ? 'X Schliessen' : '+ Neuer Beitrag / Event / Umfrage'}
           </button>
-
           {openForm && (
             <div style={{ ...st.card, margin: '8px 0 0 0' }}>
               <input style={st.inp} placeholder="Titel / Event / Frage..." value={title} onChange={e => setTitle(e.target.value)} />
               <input style={st.inp} placeholder="Beschreibung / Datum / Ort..." value={body} onChange={e => setBody(e.target.value)} />
-
               <label style={{ display: 'block', background: '#f1f5f9', border: '1px dashed #94a3b8', borderRadius: '8px', padding: '10px', marginBottom: '8px', textAlign: 'center', cursor: 'pointer', color: '#1b4332', fontWeight: 'bold' }}>
-                {mediaName ? `📎 ${mediaName}` : '📎 Foto / Video / Datei anhängen'}
+                {mediaName ? `Datei: ${mediaName}` : '+ Foto / Video / Datei anhaengen'}
                 <input type="file" style={{ display: 'none' }} onChange={handleFile} />
               </label>
-
               <label style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', cursor: 'pointer' }}>
                 <input type="checkbox" checked={isShiftEvent} onChange={e => { setIsShiftEvent(e.target.checked); if (e.target.checked) setIsPoll(false); }} style={{ width: '20px', height: '20px' }} />
                 <span>Als Event mit Helfer-Schichten anlegen</span>
               </label>
-
               {isShiftEvent && (
                 <div style={{ marginBottom: '10px', background: '#f8fafc', padding: '10px', borderRadius: '8px', border: '1px solid #cbd5e1' }}>
                   {shifts.map((s, i) => (
@@ -108,29 +97,26 @@ export function AktuellesTab({ profile }: { profile: any }) {
                       <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
                         <small>Helfer:</small>
                         <input style={{ ...st.inp, width: '90px', marginBottom: 0 }} type="number" min="1" value={s.max} onChange={e => { const n = [...shifts]; n[i].max = Number(e.target.value); setShifts(n); }} />
-                        {shifts.length > 1 && <button type="button" onClick={() => setShifts(shifts.filter((_, idx) => idx !== i))} style={{ background: '#fee2e2', color: '#b91c1c', border: 'none', borderRadius: '8px', padding: '8px 12px', fontWeight: 'bold', cursor: 'pointer' }}>✕</button>}
+                        {shifts.length > 1 && <button type="button" onClick={() => setShifts(shifts.filter((_, idx) => idx !== i))} style={{ background: '#fee2e2', color: '#b91c1c', border: 'none', borderRadius: '8px', padding: '8px 12px', fontWeight: 'bold', cursor: 'pointer' }}>X</button>}
                       </div>
                     </div>
                   ))}
                   <button type="button" onClick={() => setShifts([...shifts, { label: '', max: 2 }])} style={{ background: '#d8f3dc', color: '#1b4332', border: 'none', borderRadius: '8px', padding: '8px 12px', fontWeight: 'bold', cursor: 'pointer', width: '100%' }}>+ Weitere Schicht</button>
                 </div>
               )}
-
               <label style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', cursor: 'pointer' }}>
                 <input type="checkbox" checked={isPoll} onChange={e => { setIsPoll(e.target.checked); if (e.target.checked) setIsShiftEvent(false); }} style={{ width: '20px', height: '20px' }} />
                 <span>Als Umfrage zum Abstimmen anlegen</span>
               </label>
-
               {isPoll && (
                 <div style={{ marginBottom: '8px' }}>
                   {opts.map((o, i) => (
-                    <input key={i} style={st.inp} value={o} onChange={e => { const next = [...opts]; next[i] = e.target.value; setOpts(next); }} placeholder={`Antwortmöglichkeit ${i + 1}...`} />
+                    <input key={i} style={st.inp} value={o} onChange={e => { const next = [...opts]; next[i] = e.target.value; setOpts(next); }} placeholder={`Antwort ${i + 1}...`} />
                   ))}
                   <button type="button" onClick={() => setOpts([...opts, ''])} style={{ background: '#e2e8f0', color: '#0f172a', border: 'none', borderRadius: '8px', padding: '8px 12px', fontWeight: 'bold', cursor: 'pointer', marginBottom: '6px' }}>+ Weitere Antwort</button>
                 </div>
               )}
-
-              <button onClick={addPost} style={{ ...st.btn, width: '100%' }}>Veröffentlichen</button>
+              <button onClick={addPost} style={{ ...st.btn, width: '100%' }}>Veroeffentlichen</button>
             </div>
           )}
         </div>
@@ -143,14 +129,14 @@ export function AktuellesTab({ profile }: { profile: any }) {
               {idx === 0 && <span style={{ background: '#eab308', color: '#1b4332', padding: '2px 8px', borderRadius: '6px', fontWeight: 'bold', fontSize: '14px', marginRight: '8px' }}>NEU</span>}
               <small style={{ color: '#64748b' }}>{p.meta}</small>
             </div>
-            {isVorstand && <button onClick={async () => { if (window.confirm('Beitrag löschen?')) { await supabase.from('posts').delete().eq('id', p.id); loadPosts(); } }} style={{ background: 'none', border: 'none', color: '#b91c1c', fontWeight: 'bold', cursor: 'pointer' }}>✕</button>}
+            {isVorstand && <button onClick={async () => { if (window.confirm('Beitrag loeschen?')) { await supabase.from('posts').delete().eq('id', p.id); loadPosts(); } }} style={{ background: 'none', border: 'none', color: '#b91c1c', fontWeight: 'bold', cursor: 'pointer' }}>X</button>}
           </div>
           <div style={{ fontWeight: 'bold', margin: '4px 0', color: '#1b4332' }}>{p.title}</div>
           {p.body && <p style={{ margin: '4px 0 8px 0' }}>{p.body}</p>}
           {p.media_url && (
-            p.media_url.startsWith('data:image') ? <img src={p.media_url} alt={p.media_name || 'Bild'} style={{ width: '100%', borderRadius: '8px', marginTop: '6px' }} />
+            p.media_url.startsWith('data:image') ? <img src={p.media_url} alt="Bild" style={{ width: '100%', borderRadius: '8px', marginTop: '6px' }} />
             : p.media_url.startsWith('data:video') ? <video src={p.media_url} controls style={{ width: '100%', borderRadius: '8px', marginTop: '6px' }} />
-            : <a href={p.media_url} download={p.media_name || 'Datei'} style={{ display: 'inline-block', marginTop: '6px', background: '#d8f3dc', color: '#1b4332', padding: '8px 12px', borderRadius: '8px', fontWeight: 'bold', textDecoration: 'none' }}>↓ {p.media_name || 'Datei herunterladen'}</a>
+            : <a href={p.media_url} download={p.media_name || 'Datei'} style={{ display: 'inline-block', marginTop: '6px', background: '#d8f3dc', color: '#1b4332', padding: '8px 12px', borderRadius: '8px', fontWeight: 'bold', textDecoration: 'none' }}>Datei laden</a>
           )}
           <ShiftBox post={p} profile={profile} onReload={loadPosts} />
           {p.is_poll && p.votes && (
@@ -159,8 +145,8 @@ export function AktuellesTab({ profile }: { profile: any }) {
                 const list = Array.isArray(voters) ? voters : [];
                 const chosen = list.includes(profile.id);
                 return (
-<button key={opt} onClick={() => vote(p, opt)} style={{ display: 'flex', justifyContent: 'space-between', width: '100%', padding: '10px 12px', marginBottom: '6px', borderRadius: '8px', border: chosen ? '2px solid #1b4332' : '1px solid #cbd5e1', background: chosen ? '#d8f3dc' : '#f8fafc', color: '#0f172a', fontWeight: chosen ? 'bold' : 'normal', cursor: 'pointer' }}>
-{chosen ? '✓ ' : ''}{opt}
+                  <button key={opt} onClick={() => vote(p, opt)} style={{ display: 'flex', justifyContent: 'space-between', width: '100%', padding: '10px 12px', marginBottom: '6px', borderRadius: '8px', border: chosen ? '2px solid #1b4332' : '1px solid #cbd5e1', background: chosen ? '#d8f3dc' : '#f8fafc', color: '#0f172a', fontWeight: chosen ? 'bold' : 'normal', cursor: 'pointer' }}>
+{chosen ? '[x] ' : ''}{opt}
 {list.length}
 
 );
